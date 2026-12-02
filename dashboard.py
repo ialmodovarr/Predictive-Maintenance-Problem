@@ -429,7 +429,23 @@ window_s = st.sidebar.slider("Chart window (seconds)", 30, 600, 120, step=30)
 
 if source == "Printer API":
     api_cfg = printer_api.get_config(st.secrets if os.path.exists(".streamlit/secrets.toml") else None)
-    api_cfg["url"] = st.sidebar.text_input("Printer address", api_cfg["url"]).rstrip("/")
+    # Find the printer automatically: the configured address first, then the travel router
+    # and eduroam addresses. A switch found later (see get_api_features) is applied here,
+    # before the text box is drawn, because Streamlit can't change a box's value after that.
+    if "printer_url_next" in st.session_state:
+        st.session_state.printer_url = st.session_state.pop("printer_url_next")
+    if "printer_url" not in st.session_state:
+        found = printer_api.find_printer([api_cfg["url"]] + printer_api.CANDIDATE_URLS)
+        st.session_state.printer_url = found or api_cfg["url"]
+    api_cfg["url"] = st.sidebar.text_input("Printer address", key="printer_url").rstrip("/")
+    if st.sidebar.button("Find printer"):
+        found = printer_api.find_printer([api_cfg["url"]] + printer_api.CANDIDATE_URLS)
+        if found:
+            st.session_state.printer_url_next = found
+            st.session_state.api_retry_at = 0.0
+            st.rerun()
+        st.sidebar.warning("Printer not found at any known address. Check that it's on and that "
+                           "this laptop is on the same network.")
     if not api_cfg["user"]:
         st.sidebar.caption("No API credentials found. Reads usually work without them; "
                            "if the printer answers 401, add them to .streamlit/secrets.toml.")
@@ -482,7 +498,7 @@ with st.sidebar.expander("Placeholder rule settings"):
             "api_nozzle_band": st.number_input("Nozzle: allowed deviation from target (°C)", value=10.0, step=1.0),
             "api_bed_band": st.number_input("Bed: allowed deviation from target (°C)", value=5.0, step=1.0),
             "api_stall_speed": st.number_input("Motion: stalled if head slower than (mm/s)", value=0.5, step=0.1),
-            "api_persist_n": st.number_input("Must last this many samples to count", value=8, min_value=1, step=1),
+            "api_persist_n": st.number_input("Must last this many samples to count", value=4, min_value=1, step=1),
         }
     else:
         cfg = {
@@ -597,11 +613,18 @@ def get_api_features():
         except requests.RequestException as e:
             st.session_state.api_error = str(e)
             st.session_state.api_retry_at = time.time() + API_RETRY_S
+            # Maybe the laptop switched networks: check the other known addresses and,
+            # if the printer answers at one, use it from the next refresh on.
+            others = [u for u in printer_api.CANDIDATE_URLS if u != api_cfg["url"]]
+            found = printer_api.find_printer(others)
+            if found:
+                st.session_state.printer_url_next = found
+                st.session_state.api_retry_at = 0.0
     if not rows:
         wait = max(0, int(st.session_state.get("api_retry_at", 0) - time.time()))
-        return None, (f"Can't reach the printer. Make sure the printer is turned on and you are connected to "
-                      f"eduroam. Trying again in {wait} s. To look at recorded data instead, pick API log in "
-                      f"the sidebar.")
+        return None, (f"Can't reach the printer at {api_cfg['url']}. Make sure the printer is on and this "
+                      f"laptop is on the same network (the travel router's Wi-Fi or eduroam). Trying again "
+                      f"in {wait} s. To look at recorded data instead, pick API log in the sidebar.")
     return printer_api.to_frame(rows), None
 
 

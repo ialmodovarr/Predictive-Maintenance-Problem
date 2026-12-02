@@ -11,6 +11,8 @@ model see the same features. The digest-auth code is ported from data/api.py.
 
 Printer address and API credentials come from environment variables or from
 .streamlit/secrets.toml (see secrets.toml.example). Keep them out of git.
+If neither sets an address, find_printer() tries CANDIDATE_URLS (travel router, then
+eduroam) and the dashboard uses whichever one answers.
 """
 from __future__ import annotations
 
@@ -53,6 +55,30 @@ def get_config(secrets_obj=None) -> dict:
             return ""
     return {"url": (pick("PRINTER_URL") or "http://172.27.189.79").rstrip("/"),
             "user": pick("PRINTER_USER"), "password": pick("PRINTER_PASS")}
+
+
+# Addresses the printer has had. The dashboard tries them in order and uses the first
+# one that answers, so nobody has to type the address when switching networks.
+#   192.168.8.155  travel router (GL.iNet Opal), printer plugged in by Ethernet. Reserved
+#                  in the router's CLIENTS page, so it should not change.
+#   172.27.189.79  eduroam. Can change if the printer reconnects; update it here if so.
+CANDIDATE_URLS = ["http://192.168.8.155", "http://172.27.189.79"]
+
+
+def find_printer(urls, timeout=(1.0, 2.0)) -> str | None:
+    """First address in urls where the printer answers /api/v1/printer, or None."""
+    seen = set()
+    for url in urls:
+        url = (url or "").rstrip("/")
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        try:
+            if requests.get(url + "/api/v1/printer", timeout=timeout).ok:
+                return url
+        except requests.RequestException:
+            pass
+    return None
 
 
 def digest_get(cfg: dict, uri: str) -> Any:
