@@ -7,4 +7,4 @@ __pycache__/
 /data/cnn_cache/
 
 # Keep training-resumption checkpoints local.
-/models/cnn_1d/experiments/**/resume_checkpoint.pt
+/models/cnn_1d/experiments/**/resume_checkpoint.ptmock_runs/

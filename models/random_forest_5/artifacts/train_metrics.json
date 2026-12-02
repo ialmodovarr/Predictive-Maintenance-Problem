@@ -1,0 +1,312 @@
+{
+  "created_utc": "2026-11-20T02:04:26.250039+00:00",
+  "data_dir": "C:\\Users\\isabe\\OneDrive\\4TH YEAR\\CAPSTONE\\Predictive-Maintenance-Problem\\data\\mock_runs",
+  "train_runs": [
+    "run_0001",
+    "run_0002",
+    "run_0004",
+    "run_0005",
+    "run_0006",
+    "run_0008",
+    "run_0010",
+    "run_0011",
+    "run_0013",
+    "run_0014",
+    "run_0015",
+    "run_0016",
+    "run_0017",
+    "run_0018",
+    "run_0020",
+    "run_0021",
+    "run_0022",
+    "run_0023",
+    "run_0024",
+    "run_0025",
+    "run_0026",
+    "run_0028",
+    "run_0029",
+    "run_0030"
+  ],
+  "split_runs_not_found": [],
+  "target": "failing = any of nozzle/feeder/motion labelled failing",
+  "model_parameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "class_weight": null,
+    "criterion": "entropy",
+    "max_depth": 20,
+    "max_features": 0.7,
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 2,
+    "min_samples_split": 5,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 500,
+    "n_jobs": -1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "features": [
+    "api_extruder_temperature_mean",
+    "api_extruder_temperature_std",
+    "api_extruder_temperature_slope",
+    "api_extruder_temperature_error",
+    "api_head_velocity_mean",
+    "api_head_velocity_std",
+    "accel_x_rms",
+    "accel_x_std",
+    "accel_x_peak_to_peak",
+    "accel_x_dominant_frequency",
+    "accel_x_kurtosis",
+    "accel_y_rms",
+    "accel_y_std",
+    "accel_y_peak_to_peak",
+    "accel_y_dominant_frequency",
+    "accel_y_kurtosis",
+    "accel_z_rms",
+    "accel_z_std",
+    "accel_z_peak_to_peak",
+    "accel_z_dominant_frequency",
+    "accel_z_kurtosis",
+    "filament_velocity_mean",
+    "filament_movement_rate_std",
+    "filament_movement_fraction_pct",
+    "filament_longest_no_movement_interval_s",
+    "thermocouple_temperature_mean",
+    "thermocouple_temperature_std",
+    "thermocouple_temperature_slope"
+  ],
+  "missing_values": {
+    "method": "mean of nearest valid previous and next window in the same run",
+    "interpolated_per_feature": {
+      "api_extruder_temperature_mean": 36,
+      "api_extruder_temperature_std": 36,
+      "api_extruder_temperature_slope": 36,
+      "api_extruder_temperature_error": 36,
+      "api_head_velocity_mean": 36,
+      "api_head_velocity_std": 36,
+      "accel_x_rms": 34,
+      "accel_x_std": 34,
+      "accel_x_peak_to_peak": 34,
+      "accel_x_dominant_frequency": 33,
+      "accel_x_kurtosis": 34,
+      "accel_y_rms": 34,
+      "accel_y_std": 34,
+      "accel_y_peak_to_peak": 34,
+      "accel_y_dominant_frequency": 33,
+      "accel_y_kurtosis": 34,
+      "accel_z_rms": 34,
+      "accel_z_std": 34,
+      "accel_z_peak_to_peak": 34,
+      "accel_z_dominant_frequency": 33,
+      "accel_z_kurtosis": 34,
+      "filament_velocity_mean": 30,
+      "filament_movement_rate_std": 30,
+      "filament_movement_fraction_pct": 30,
+      "filament_longest_no_movement_interval_s": 30
+    },
+    "remaining_missing": 199
+  },
+  "leakage_warnings": [],
+  "validation": {
+    "runs": [
+      "run_0001",
+      "run_0002",
+      "run_0004",
+      "run_0005",
+      "run_0006",
+      "run_0008",
+      "run_0010",
+      "run_0011",
+      "run_0013",
+      "run_0014",
+      "run_0015",
+      "run_0016",
+      "run_0017",
+      "run_0018",
+      "run_0020",
+      "run_0021",
+      "run_0022",
+      "run_0023",
+      "run_0024",
+      "run_0025",
+      "run_0026",
+      "run_0028",
+      "run_0029",
+      "run_0030"
+    ],
+    "windows": 13804,
+    "classes_present": [
+      0,
+      1
+    ],
+    "accuracy": 0.4432048681541582,
+    "run_accuracy": 0.5,
+    "precision": 0.440223623853211,
+    "recall": 0.4481903093987157,
+    "f1": 0.4441712467457333,
+    "balanced_accuracy": 0.44324072431961103,
+    "roc_auc": 0.41527396476346523,
+    "confusion_matrix": [
+      [
+        3047,
+        3905
+      ],
+      [
+        3781,
+        3071
+      ]
+    ],
+    "per_run": [
+      {
+        "run_id": "run_0001",
+        "true_failing": 0,
+        "mean_failure_probability": 0.4792304474372449,
+        "fraction_windows_predicted_failing": 0.3917963224893918
+      },
+      {
+        "run_id": "run_0002",
+        "true_failing": 1,
+        "mean_failure_probability": 0.6966464327156261,
+        "fraction_windows_predicted_failing": 0.7666151468315301
+      },
+      {
+        "run_id": "run_0004",
+        "true_failing": 1,
+        "mean_failure_probability": 0.949083870615388,
+        "fraction_windows_predicted_failing": 0.99375
+      },
+      {
+        "run_id": "run_0005",
+        "true_failing": 1,
+        "mean_failure_probability": 0.3115903471845452,
+        "fraction_windows_predicted_failing": 0.2589073634204275
+      },
+      {
+        "run_id": "run_0006",
+        "true_failing": 1,
+        "mean_failure_probability": 0.638239718346198,
+        "fraction_windows_predicted_failing": 0.7286245353159851
+      },
+      {
+        "run_id": "run_0008",
+        "true_failing": 0,
+        "mean_failure_probability": 0.19600517654185337,
+        "fraction_windows_predicted_failing": 0.20379965457685664
+      },
+      {
+        "run_id": "run_0010",
+        "true_failing": 0,
+        "mean_failure_probability": 0.9575304979997588,
+        "fraction_windows_predicted_failing": 0.9907692307692307
+      },
+      {
+        "run_id": "run_0011",
+        "true_failing": 0,
+        "mean_failure_probability": 0.45596501044882515,
+        "fraction_windows_predicted_failing": 0.701195219123506
+      },
+      {
+        "run_id": "run_0013",
+        "true_failing": 0,
+        "mean_failure_probability": 0.4391509108291635,
+        "fraction_windows_predicted_failing": 0.12691131498470948
+      },
+      {
+        "run_id": "run_0014",
+        "true_failing": 0,
+        "mean_failure_probability": 0.039641343784500425,
+        "fraction_windows_predicted_failing": 0.0
+      },
+      {
+        "run_id": "run_0015",
+        "true_failing": 0,
+        "mean_failure_probability": 0.8763536502666297,
+        "fraction_windows_predicted_failing": 0.9768421052631578
+      },
+      {
+        "run_id": "run_0016",
+        "true_failing": 0,
+        "mean_failure_probability": 0.7552529484578889,
+        "fraction_windows_predicted_failing": 0.7104166666666667
+      },
+      {
+        "run_id": "run_0017",
+        "true_failing": 0,
+        "mean_failure_probability": 0.9314743149017811,
+        "fraction_windows_predicted_failing": 0.9946428571428572
+      },
+      {
+        "run_id": "run_0018",
+        "true_failing": 0,
+        "mean_failure_probability": 0.40062582980419903,
+        "fraction_windows_predicted_failing": 0.3184818481848185
+      },
+      {
+        "run_id": "run_0020",
+        "true_failing": 0,
+        "mean_failure_probability": 0.9357278637088443,
+        "fraction_windows_predicted_failing": 0.9757575757575757
+      },
+      {
+        "run_id": "run_0021",
+        "true_failing": 0,
+        "mean_failure_probability": 0.6941624393538546,
+        "fraction_windows_predicted_failing": 0.6787564766839378
+      },
+      {
+        "run_id": "run_0022",
+        "true_failing": 1,
+        "mean_failure_probability": 0.3830037640580078,
+        "fraction_windows_predicted_failing": 0.17625899280575538
+      },
+      {
+        "run_id": "run_0023",
+        "true_failing": 1,
+        "mean_failure_probability": 0.16508641132683516,
+        "fraction_windows_predicted_failing": 0.1125
+      },
+      {
+        "run_id": "run_0024",
+        "true_failing": 1,
+        "mean_failure_probability": 0.175806269437401,
+        "fraction_windows_predicted_failing": 0.13043478260869565
+      },
+      {
+        "run_id": "run_0025",
+        "true_failing": 1,
+        "mean_failure_probability": 0.6074496227610328,
+        "fraction_windows_predicted_failing": 0.5588235294117647
+      },
+      {
+        "run_id": "run_0026",
+        "true_failing": 1,
+        "mean_failure_probability": 0.20707680652819702,
+        "fraction_windows_predicted_failing": 0.13484848484848486
+      },
+      {
+        "run_id": "run_0028",
+        "true_failing": 1,
+        "mean_failure_probability": 0.8856353340822086,
+        "fraction_windows_predicted_failing": 1.0
+      },
+      {
+        "run_id": "run_0029",
+        "true_failing": 1,
+        "mean_failure_probability": 0.32028578547440006,
+        "fraction_windows_predicted_failing": 0.1857335127860027
+      },
+      {
+        "run_id": "run_0030",
+        "true_failing": 1,
+        "mean_failure_probability": 0.5191750465617577,
+        "fraction_windows_predicted_failing": 0.6074950690335306
+      }
+    ],
+    "skipped_runs": []
+  }
+}

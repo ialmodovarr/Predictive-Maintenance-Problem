@@ -1,37 +1,31 @@
 #!/usr/bin/env python3
-"""Random Forest component-health classifiers trained on data/runs feature files.
+"""Random Forest printer-failure model: one model, probability of failure per window.
 
 Run from the project root:
-    python models/random_forest_1/random_forest.py train
-    python models/random_forest_1/random_forest.py train --features api --exclude api_extruder_temperature_error
-    python models/random_forest_1/random_forest.py predict --run run_0010
+    python models/random_forest/random_forest.py train               # validate + fit on train_validation runs
+    python models/random_forest/random_forest.py test                # score the held-out test runs
+    python models/random_forest/random_forest.py predict --run run_0012
 
-Data (DATA_PIPELINE.md sections 9 and 12):
+Data (default data/mock_runs, split from data/mock_metadata/split.json):
 - Each run's features/api_features.csv and features/sensor_features.csv are
-  joined on run_id + window_id; window boundaries and labels are verified.
-- Targets are the print-level labels nozzle_health, feeder_health and
-  motion_system_health (failing = 1). One model is trained per target that has
-  both classes in the selected runs; other targets are skipped with a message.
-- By default only runs with the newest feature_version are used, because
-  feature definitions/units differ between versions (v5: acceleration in m/s^2).
+  joined on run_id + window_id into ONE row per 10-second window holding all
+  API and sensor features. Window times and labels are checked to agree.
+- Target: failing = 1 if the print is labelled failing for any component
+  (nozzle, feeder or motion), else 0. The model outputs failure_probability.
+- Runs listed in split.json but absent on disk are skipped with a message.
 
-Evaluation:
-- Leave-one-run-out: every run is predicted by a model that never saw any of
-  its (overlapping) windows. A fold is skipped when its training runs contain
-  only one class. Metrics are computed on the pooled out-of-fold predictions.
-- Missing values: a missing feature value is replaced by the mean of the nearest
-  valid value before and after it in the same run (windows ordered by start
-  time). Gaps at the start/end of a run, or features never recorded in a run,
-  stay NaN; RandomForestClassifier (scikit-learn >= 1.4) handles NaN natively.
-  The step uses only the run's own feature values (no labels, no other runs),
-  so it has nothing to fit and does not leak across folds. It does use the
-  following window, so it needs a completed run, not a live stream.
-- A leakage check warns when a feature group is available for only one class,
-  e.g. sensor features recorded only during failing prints.
+Missing values: a missing feature value is replaced by the mean of the nearest
+valid value before and after it in the same run. Gaps at a run's start/end, or
+features never recorded in a run, stay NaN; the forest handles NaN natively.
 
-Artifacts (models/random_forest_1/artifacts/):
-    <target>_model.joblib, <target>_oof_predictions.csv,
-    <target>_feature_importance.csv, metrics.json
+Model: scikit-learn RandomForestClassifier with default hyperparameters. Only
+random_state (reproducibility) and n_jobs (speed) are set.
+
+Mock results show workflow behaviour under simulated assumptions; they do not
+establish real-world fault-detection performance (MOCK_RUNS.md).
+
+The functions TARGETS, ID_COLUMNS, load_dataset, select_features and
+print_metrics are also imported by models/xgboost/xgboost_model.py.
 """
 from __future__ import annotations
 
@@ -45,19 +39,22 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import (balanced_accuracy_score, confusion_matrix, f1_score,
-                             precision_score, recall_score)
-from sklearn.pipeline import Pipeline
+from sklearn.metrics import (accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score,
+                             precision_score, recall_score, roc_auc_score)
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS_DIR = ROOT/"data"/"runs"
+MOCK_RUNS_DIR = ROOT/"data"/"mock_runs"
+SPLIT_FILE = ROOT/"data"/"mock_metadata"/"split.json"
 ARTIFACTS = Path(__file__).resolve().parent/"artifacts"
 PREDICTIONS = Path(__file__).resolve().parent/"predictions"
+MODEL_FILE = "failure_model.joblib"
 
 TARGETS = ("nozzle_health", "feeder_health", "motion_system_health")
 ID_COLUMNS = ("run_id", "window_id", "window_start_utc", "window_end_utc")
 NON_FEATURES = {*ID_COLUMNS, *TARGETS, "processing_delay_s", "diagnostics"}
 SEED = 42
+THRESHOLD = 0.5   # failure_probability >= 0.5 -> predicted failing (same as model.predict)
 
 
 # ---------------------------------------------------------------------------
@@ -66,7 +63,7 @@ SEED = 42
 
 def feature_version(run_dir: Path) -> int | None:
     try:
-        return json.loads((run_dir/"settings.json").read_text(encoding="utf8")).get("feature_version")
+        return json.loads((run_dir/"settings.json").read_text(encoding="utf-8-sig")).get("feature_version")
     except (OSError, json.JSONDecodeError):
         return None
 
@@ -95,10 +92,11 @@ def load_run(run_dir: Path) -> tuple[pd.DataFrame, list[str], list[str]]:
     return merged[keep], api_cols, sensor_cols
 
 
-def load_dataset(run_names: list[str] | None) -> tuple[pd.DataFrame, list[str], list[str]]:
-    run_dirs = sorted(p for p in RUNS_DIR.glob("run_*") if (p/"features").is_dir())
+def load_dataset(run_names: list[str] | None,
+                 data_dir: Path = RUNS_DIR) -> tuple[pd.DataFrame, list[str], list[str]]:
+    run_dirs = sorted(p for p in data_dir.glob("run_*") if (p/"features").is_dir())
     if run_names:
-        run_dirs = [RUNS_DIR/name for name in run_names]
+        run_dirs = [data_dir/name for name in run_names]
         versions = {feature_version(d) for d in run_dirs}
         if len(versions) > 1:
             raise ValueError(f"Selected runs mix feature versions {sorted(versions, key=str)}; "
@@ -118,17 +116,30 @@ def load_dataset(run_names: list[str] | None) -> tuple[pd.DataFrame, list[str], 
         api_cols, sensor_cols = a, s
         frames.append(frame)
     if not frames:
-        raise ValueError(f"No runs with feature files found in {RUNS_DIR}")
+        raise ValueError(f"No runs with feature files found in {data_dir}")
     return pd.concat(frames, ignore_index=True), api_cols, sensor_cols
 
 
 def select_features(api_cols: list[str], sensor_cols: list[str], group: str,
                     exclude: list[str]) -> list[str]:
+    """Used by the XGBoost script; the Random Forest always uses all features."""
     columns = {"api": api_cols, "sensor": sensor_cols, "all": api_cols + sensor_cols}[group]
     unknown = set(exclude) - set(columns)
     if unknown:
         raise ValueError(f"--exclude names unknown features: {sorted(unknown)}")
     return [c for c in columns if c not in exclude]
+
+
+def split_runs(split_file: Path, part: str, data_dir: Path) -> tuple[list[str], list[str]]:
+    """Run names of one split part that exist on disk, and those that are missing."""
+    listed = json.loads(split_file.read_text(encoding="utf-8-sig"))[part]
+    present = [r for r in listed if (data_dir/r/"features").is_dir()]
+    missing = [r for r in listed if r not in present]
+    if missing:
+        print(f"Skipping {part} runs not found in {data_dir}: {', '.join(missing)}")
+    if not present:
+        raise ValueError(f"No {part} runs from {split_file} found in {data_dir}")
+    return present, missing
 
 
 def interpolate_missing(data: pd.DataFrame, features: list[str]) -> tuple[pd.DataFrame, dict[str, int]]:
@@ -156,24 +167,37 @@ def interpolate_missing(data: pd.DataFrame, features: list[str]) -> tuple[pd.Dat
     return result, counts
 
 
+def prepare(runs: list[str], data_dir: Path) -> dict:
+    """Load runs, build the failure target, interpolate, and drop windows with no measured feature."""
+    data, api_cols, sensor_cols = load_dataset(runs, data_dir)
+    features = api_cols + sensor_cols
+    usable = data[features].notna().any(axis=1)
+    raw = data[usable].reset_index(drop=True)
+    filled, interpolated = interpolate_missing(data, features)
+    filled = filled[usable].reset_index(drop=True)
+    y = (filled[list(TARGETS)] == "failing").any(axis=1).astype(int).to_numpy()
+    print(f"{filled['run_id'].nunique()} runs, {len(filled)} windows, {len(features)} features "
+          f"({len(api_cols)} API + {len(sensor_cols)} sensor); "
+          f"{int((~usable).sum())} windows without any feature dropped")
+    remaining = int(filled[features].isna().sum().sum())
+    print(f"Interpolated {sum(interpolated.values())} missing values; {remaining} remain missing")
+    return {"data": filled, "raw": raw, "X": filled[features], "y": y, "features": features,
+            "api_cols": api_cols, "sensor_cols": sensor_cols,
+            "missing_values": {"method": "mean of nearest valid previous and next window in the same run",
+                               "interpolated_per_feature": interpolated, "remaining_missing": remaining}}
+
+
 # ---------------------------------------------------------------------------
-# Model
+# Model and evaluation
 # ---------------------------------------------------------------------------
 
-def make_model(args) -> Pipeline:
-    return Pipeline([
-        # No imputer: values were interpolated beforehand (interpolate_missing)
-        # and the forest routes any remaining NaN natively. Missingness is
-        # therefore still usable by the model; see the leakage check.
-        ("forest", RandomForestClassifier(
-            n_estimators=args.trees,
-            min_samples_leaf=args.min_leaf,
-            max_features="sqrt",
-            class_weight="balanced_subsample",
-            random_state=SEED,
-            n_jobs=-1,
-        )),
-    ])
+def make_model() -> RandomForestClassifier:
+    """scikit-learn defaults; random_state for reproducibility, n_jobs for speed only."""
+    return RandomForestClassifier(random_state=SEED, n_jobs=-1)
+
+
+def failure_probability(model: RandomForestClassifier, X: pd.DataFrame) -> np.ndarray:
+    return model.predict_proba(X)[:, list(model.classes_).index(1)]
 
 
 def leakage_check(data: pd.DataFrame, y: np.ndarray, api_cols, sensor_cols, features) -> list[str]:
@@ -194,46 +218,58 @@ def leakage_check(data: pd.DataFrame, y: np.ndarray, api_cols, sensor_cols, feat
     return warnings
 
 
-def evaluate(data, X, y, groups, args) -> tuple[pd.DataFrame, dict]:
-    """Leave-one-run-out out-of-fold predictions and pooled metrics."""
-    oof = []
-    skipped = []
-    for run in pd.unique(groups):
-        test = groups == run
-        train = ~test
-        if len(np.unique(y[train])) < 2:
-            skipped.append(run)
-            continue
-        model = make_model(args).fit(X[train], y[train])
-        score = model.predict_proba(X[test])[:, list(model.classes_).index(1)]
-        oof.append(pd.DataFrame({
-            "run_id": run, "window_id": data.loc[test, "window_id"].to_numpy(),
-            "true": y[test], "failing_score": score,
-            "predicted": (score >= args.threshold).astype(int)}))
-    if not oof:
-        return pd.DataFrame(), {"evaluated_runs": [], "skipped_runs": skipped}
-    oof = pd.concat(oof, ignore_index=True)
-    t, p = oof["true"].to_numpy(), oof["predicted"].to_numpy()
+def prediction_table(data: pd.DataFrame, y: np.ndarray | None, probability: np.ndarray) -> pd.DataFrame:
+    table = data[list(ID_COLUMNS)].copy()
+    if y is not None:
+        table["true_failing"] = y
+    table["failure_probability"] = probability
+    table["predicted_failing"] = (probability >= THRESHOLD).astype(int)
+    return table
+
+
+def score(table: pd.DataFrame) -> dict:
+    """Window-level metrics plus a per-run summary."""
+    t, p = table["true_failing"].to_numpy(), table["predicted_failing"].to_numpy()
     has_both = len(np.unique(t)) == 2
-    per_run = oof.groupby("run_id").agg(true=("true", "first"),
-                                        fraction_predicted_failing=("predicted", "mean"),
-                                        mean_failing_score=("failing_score", "mean"))
-    metrics = {
-        "evaluated_runs": sorted(oof["run_id"].unique().tolist()),
-        "skipped_runs": skipped,
-        "windows": int(len(oof)),
-        "classes_in_evaluation": sorted(int(v) for v in np.unique(t)),
+    per_run = table.groupby("run_id").agg(true_failing=("true_failing", "first"),
+                                          mean_failure_probability=("failure_probability", "mean"),
+                                          fraction_windows_predicted_failing=("predicted_failing", "mean"))
+    run_correct = (per_run["mean_failure_probability"] >= THRESHOLD).astype(int) == per_run["true_failing"]
+    return {
+        "runs": sorted(table["run_id"].unique().tolist()),
+        "windows": int(len(table)),
+        "classes_present": sorted(int(v) for v in np.unique(t)),
+        "accuracy": float(accuracy_score(t, p)),
+        "run_accuracy": float(run_correct.mean()),   # run called failing if its mean probability >= threshold
         "precision": float(precision_score(t, p, zero_division=0)) if has_both else None,
         "recall": float(recall_score(t, p, zero_division=0)) if 1 in t else None,
         "f1": float(f1_score(t, p, zero_division=0)) if has_both else None,
         "balanced_accuracy": float(balanced_accuracy_score(t, p)) if has_both else None,
+        "roc_auc": float(roc_auc_score(t, table["failure_probability"])) if has_both else None,
         "confusion_matrix": confusion_matrix(t, p, labels=[0, 1]).tolist(),
         "per_run": per_run.reset_index().to_dict(orient="records"),
     }
-    return oof, metrics
+
+
+def report(title: str, metrics: dict) -> None:
+    print(f"\n{title} ({metrics['windows']} windows, {len(metrics['runs'])} runs)")
+    if len(metrics["classes_present"]) < 2:
+        print("  WARNING: only one class present; precision, F1, balanced accuracy and ROC AUC are undefined.")
+    for key in ("accuracy", "balanced_accuracy", "precision", "recall", "f1", "roc_auc", "run_accuracy"):
+        if metrics.get(key) is not None:
+            print(f"  {key:18s} {metrics[key]:.3f}")
+    cm = metrics["confusion_matrix"]
+    print("  Confusion matrix (rows true, cols predicted) [healthy, failing]:")
+    print(f"    healthy {cm[0]}\n    failing {cm[1]}")
+    print("  Per run:")
+    for row in metrics["per_run"]:
+        truth = "failing" if row["true_failing"] else "healthy"
+        print(f"    {row['run_id']} ({truth}): mean failure probability {row['mean_failure_probability']:.2f}, "
+              f"{row['fraction_windows_predicted_failing']:.0%} of windows predicted failing")
 
 
 def print_metrics(target: str, metrics: dict) -> None:
+    """Report format used by the XGBoost script (per-label leave-one-run-out metrics)."""
     print(f"\n  Leave-one-run-out evaluation ({metrics['windows'] if metrics.get('windows') else 0} windows)")
     if metrics["skipped_runs"]:
         print(f"  Not evaluable (training runs would contain one class only): {', '.join(metrics['skipped_runs'])}")
@@ -256,103 +292,108 @@ def print_metrics(target: str, metrics: dict) -> None:
               f"mean score {row['mean_failing_score']:.2f}")
 
 
+# ---------------------------------------------------------------------------
+# Commands
+# ---------------------------------------------------------------------------
+
+def load_bundle() -> dict:
+    path = ARTIFACTS/MODEL_FILE
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found; run the train command first")
+    return joblib.load(path)
+
+
 def train(args) -> None:
-    data, api_cols, sensor_cols = load_dataset(args.runs)
-    features = select_features(api_cols, sensor_cols, args.features, args.exclude)
-    # Interpolate on the full run sequence, then keep only windows that had at
-    # least one measured (not interpolated) feature.
-    usable = data[features].notna().any(axis=1)
-    raw = data[usable].reset_index(drop=True)
-    data, interpolated = interpolate_missing(data, features)
-    data = data[usable].reset_index(drop=True)
-    X = data[features]
-    groups = data["run_id"].to_numpy()
-    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    runs, missing_runs = split_runs(args.split, "train_validation", args.data_dir)
+    d = prepare(runs, args.data_dir)
+    X, y, groups = d["X"], d["y"], d["data"]["run_id"].to_numpy()
+    print(f"Runs per class: healthy {len(set(groups[y == 0]))}, failing {len(set(groups[y == 1]))}")
+    warnings = leakage_check(d["raw"], y, d["api_cols"], d["sensor_cols"], d["features"])
+    for warning in warnings:
+        print(f"LEAKAGE WARNING: {warning}")
 
-    print(f"{data['run_id'].nunique()} runs, {len(data)} windows with at least one "
-          f"{args.features} feature ({len(features)} features)")
-    remaining = int(X.isna().sum().sum())
-    print(f"Interpolated {sum(interpolated.values())} missing values from neighbouring windows; "
-          f"{remaining} remain missing (run start/end or feature absent for the whole run)")
-    summary = {"created_utc": datetime.now(timezone.utc).isoformat(), "features": features,
-               "feature_group": args.features, "excluded": args.exclude,
-               "threshold": args.threshold, "trees": args.trees, "min_leaf": args.min_leaf,
-               "missing_values": {"method": "mean of nearest valid previous and next window in the same run",
-                                  "interpolated_per_feature": interpolated,
-                                  "remaining_missing": remaining},
-               "runs": sorted(data["run_id"].unique().tolist()), "targets": {}}
-
-    for target in TARGETS:
-        y = (data[target] == "failing").astype(int).to_numpy()
-        runs_by_class = data.groupby(target)["run_id"].nunique().to_dict()
-        print(f"\n=== {target}: {runs_by_class} runs per class")
-        if len(np.unique(y)) < 2:
-            print("  Skipped: every selected run has the same label, so there is nothing to learn.")
-            summary["targets"][target] = {"trained": False, "reason": "single class", "runs_per_class": runs_by_class}
+    # Leave-one-run-out validation: each run is scored by a model that never saw it.
+    folds, skipped = [], []
+    for run in pd.unique(groups):
+        held_out = groups == run
+        if len(np.unique(y[~held_out])) < 2:
+            skipped.append(run)
             continue
+        model = make_model().fit(X[~held_out], y[~held_out])
+        folds.append(prediction_table(d["data"][held_out], y[held_out],
+                                      failure_probability(model, X[held_out])))
+    validation = pd.concat(folds, ignore_index=True)
+    validation_metrics = {**score(validation), "skipped_runs": skipped}
+    report("Leave-one-run-out validation", validation_metrics)
 
-        warnings = leakage_check(raw, y, api_cols, sensor_cols, features)
-        for warning in warnings:
-            print(f"  LEAKAGE WARNING: {warning}")
-        oof, metrics = evaluate(data, X, y, groups, args)
-        print_metrics(target, metrics)
-        if not oof.empty:
-            oof.to_csv(ARTIFACTS/f"{target}_oof_predictions.csv", index=False)
+    # Final model on all train_validation runs.
+    model = make_model().fit(X, y)
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    joblib.dump({"model": model, "features": d["features"], "data_dir": str(args.data_dir),
+                 "train_runs": runs, "threshold": THRESHOLD}, ARTIFACTS/MODEL_FILE)
+    validation.to_csv(ARTIFACTS/"validation_predictions.csv", index=False)
+    importance = pd.DataFrame({"feature": d["features"], "importance": model.feature_importances_}
+                              ).sort_values("importance", ascending=False)
+    importance.to_csv(ARTIFACTS/"feature_importance.csv", index=False)
+    summary = {"created_utc": datetime.now(timezone.utc).isoformat(), "data_dir": str(args.data_dir),
+               "train_runs": runs, "split_runs_not_found": missing_runs,
+               "target": "failing = any of nozzle/feeder/motion labelled failing",
+               "model_parameters": model.get_params(), "features": d["features"],
+               "missing_values": d["missing_values"], "leakage_warnings": warnings,
+               "validation": validation_metrics}
+    (ARTIFACTS/"train_metrics.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf8")
+    print("\nTop features (impurity importance, final model):")
+    for _, row in importance.head(8).iterrows():
+        print(f"  {row.feature:45s} {row.importance:.3f}")
+    print(f"\nArtifacts written to {ARTIFACTS}")
 
-        model = make_model(args).fit(X, y)
-        joblib.dump({"model": model, "features": features, "target": target,
-                     "threshold": args.threshold}, ARTIFACTS/f"{target}_model.joblib")
-        importance = pd.DataFrame({"feature": features,
-                                   "importance": model.named_steps["forest"].feature_importances_}
-                                  ).sort_values("importance", ascending=False)
-        importance.to_csv(ARTIFACTS/f"{target}_feature_importance.csv", index=False)
-        print("  Top features (impurity importance, final model):")
-        for _, row in importance.head(8).iterrows():
-            print(f"    {row.feature:45s} {row.importance:.3f}")
-        summary["targets"][target] = {"trained": True, "runs_per_class": runs_by_class,
-                                      "leakage_warnings": warnings, "evaluation": metrics}
 
-    (ARTIFACTS/"metrics.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf8")
+def test(args) -> None:
+    bundle = load_bundle()
+    runs, missing_runs = split_runs(args.split, "test", args.data_dir)
+    overlap = set(runs) & set(bundle["train_runs"])
+    if overlap:
+        raise ValueError(f"Test runs were used for training: {sorted(overlap)}")
+    d = prepare(runs, args.data_dir)
+    table = prediction_table(d["data"], d["y"], failure_probability(bundle["model"], d["X"][bundle["features"]]))
+    metrics = score(table)
+    report("Held-out test", metrics)
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    table.to_csv(ARTIFACTS/"test_predictions.csv", index=False)
+    summary = {"created_utc": datetime.now(timezone.utc).isoformat(), "data_dir": str(args.data_dir),
+               "test_runs": runs, "split_runs_not_found": missing_runs,
+               "missing_values": d["missing_values"], "test": metrics}
+    (ARTIFACTS/"test_metrics.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf8")
     print(f"\nArtifacts written to {ARTIFACTS}")
 
 
 def predict(args) -> None:
-    models = sorted(ARTIFACTS.glob("*_model.joblib"))
-    if not models:
-        raise FileNotFoundError("No trained models; run the train command first")
-    data, _, _ = load_dataset([args.run])
-    out = data[list(ID_COLUMNS)].copy()
-    for path in models:
-        bundle = joblib.load(path)
-        model, target = bundle["model"], bundle["target"]
-        missing = set(bundle["features"]) - set(data.columns)
-        if missing:
-            raise ValueError(f"{args.run} lacks features used by {target} model: {sorted(missing)}")
-        filled, _ = interpolate_missing(data, bundle["features"])
-        score = model.predict_proba(filled[bundle["features"]])[:, list(model.classes_).index(1)]
-        out[f"{target}_failing_score"] = score
-        out[f"{target}_predicted"] = np.where(score >= bundle["threshold"], "failing", "healthy")
-        print(f"{target}: {np.mean(score >= bundle['threshold']):.0%} of windows predicted failing "
-              f"(mean score {score.mean():.2f}; scores are not calibrated probabilities)")
+    bundle = load_bundle()
+    d = prepare([args.run], args.data_dir)
+    table = prediction_table(d["data"], None, failure_probability(bundle["model"], d["X"][bundle["features"]]))
+    print(f"{args.run}: mean failure probability {table['failure_probability'].mean():.2f}, "
+          f"{table['predicted_failing'].mean():.0%} of windows predicted failing "
+          f"(probabilities are forest vote shares, not calibrated)")
     PREDICTIONS.mkdir(parents=True, exist_ok=True)
     path = PREDICTIONS/f"{args.run}_predictions.csv"
-    out.to_csv(path, index=False)
+    table.to_csv(path, index=False)
     print(f"Saved {path}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--data-dir", type=Path, default=MOCK_RUNS_DIR,
+                        help="folder of run_NNNN directories (default: data/mock_runs)")
+    common.add_argument("--split", type=Path, default=SPLIT_FILE,
+                        help="split.json with train_validation and test run lists")
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("train", help="evaluate leave-one-run-out, then fit final models")
-    p.add_argument("--runs", nargs="+", help="run folder names (default: all newest-version runs)")
-    p.add_argument("--features", choices=("api", "sensor", "all"), default="all")
-    p.add_argument("--exclude", nargs="+", default=[], help="feature names to drop (ablation)")
-    p.add_argument("--trees", type=int, default=100)
-    p.add_argument("--min-leaf", type=int, default=5)
-    p.add_argument("--threshold", type=float, default=0.5)
-    p.set_defaults(func=train)
-    p = sub.add_parser("predict", help="score every window of one run with the trained models")
-    p.add_argument("--run", required=True, help="run folder name, e.g. run_0010")
+    sub.add_parser("train", parents=[common],
+                   help="leave-one-run-out validation, then fit the final model").set_defaults(func=train)
+    sub.add_parser("test", parents=[common],
+                   help="score the held-out test runs with the trained model").set_defaults(func=test)
+    p = sub.add_parser("predict", parents=[common], help="score every window of one run")
+    p.add_argument("--run", required=True, help="run folder name, e.g. run_0012")
     p.set_defaults(func=predict)
     args = parser.parse_args()
     try:

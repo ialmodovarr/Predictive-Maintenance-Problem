@@ -1,0 +1,428 @@
+{
+  "created_utc": "2026-11-20T01:34:41.682530+00:00",
+  "data_dir": "/mnt/c/Users/isabe/OneDrive/4TH YEAR/CAPSTONE/Predictive-Maintenance-Problem/data/mock_runs",
+  "train_runs": [
+    "run_0001",
+    "run_0002",
+    "run_0004",
+    "run_0005",
+    "run_0006",
+    "run_0008",
+    "run_0010",
+    "run_0011",
+    "run_0013",
+    "run_0014",
+    "run_0015",
+    "run_0016",
+    "run_0017",
+    "run_0018",
+    "run_0020",
+    "run_0021",
+    "run_0022",
+    "run_0023",
+    "run_0024",
+    "run_0025",
+    "run_0026",
+    "run_0028",
+    "run_0029",
+    "run_0030"
+  ],
+  "split_runs_not_found": [],
+  "target": "failing = any of nozzle/feeder/motion labelled failing",
+  "model_parameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "class_weight": null,
+    "criterion": "gini",
+    "max_depth": null,
+    "max_features": "sqrt",
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 20,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 100,
+    "n_jobs": -1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "features": [
+    "api_extruder_temperature_std",
+    "api_extruder_temperature_slope",
+    "api_extruder_temperature_error",
+    "api_head_velocity_std",
+    "accel_x_rms",
+    "accel_x_std",
+    "accel_x_peak_to_peak",
+    "accel_x_kurtosis",
+    "accel_y_rms",
+    "accel_y_std",
+    "accel_y_peak_to_peak",
+    "accel_y_kurtosis",
+    "accel_z_rms",
+    "accel_z_std",
+    "accel_z_peak_to_peak",
+    "accel_z_kurtosis",
+    "filament_movement_rate_std",
+    "filament_movement_fraction_pct",
+    "filament_longest_no_movement_interval_s",
+    "thermocouple_temperature_std",
+    "thermocouple_temperature_slope"
+  ],
+  "dropped_features": [
+    "api_extruder_temperature_mean",
+    "thermocouple_temperature_mean",
+    "api_head_velocity_mean",
+    "filament_velocity_mean",
+    "accel_x_dominant_frequency",
+    "accel_y_dominant_frequency",
+    "accel_z_dominant_frequency"
+  ],
+  "smoothing_windows": 150,
+  "threshold": 0.5,
+  "selection": {
+    "criterion": "leave-one-run-out balanced accuracy, then run accuracy",
+    "min_samples_leaf_grid": [
+      1,
+      20,
+      50
+    ],
+    "smoothing_grid": [
+      1,
+      30,
+      60,
+      150
+    ],
+    "results": [
+      {
+        "min_samples_leaf": 1,
+        "smoothing_windows": 1,
+        "balanced_accuracy": 0.5286375358811015,
+        "accuracy": 0.5291219936250362,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5184800688164761
+      },
+      {
+        "min_samples_leaf": 1,
+        "smoothing_windows": 30,
+        "balanced_accuracy": 0.6008370213697865,
+        "accuracy": 0.6019269776876268,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5161378570728008
+      },
+      {
+        "min_samples_leaf": 1,
+        "smoothing_windows": 60,
+        "balanced_accuracy": 0.6171957974522319,
+        "accuracy": 0.6183714865256448,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5296466341293178
+      },
+      {
+        "min_samples_leaf": 1,
+        "smoothing_windows": 150,
+        "balanced_accuracy": 0.6474953009444464,
+        "accuracy": 0.6487974500144885,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5543512721206613
+      },
+      {
+        "min_samples_leaf": 20,
+        "smoothing_windows": 1,
+        "balanced_accuracy": 0.5502497905746149,
+        "accuracy": 0.5509997102289191,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5289123122309127
+      },
+      {
+        "min_samples_leaf": 20,
+        "smoothing_windows": 30,
+        "balanced_accuracy": 0.6248730348106304,
+        "accuracy": 0.6260504201680672,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5207691579722382
+      },
+      {
+        "min_samples_leaf": 20,
+        "smoothing_windows": 60,
+        "balanced_accuracy": 0.6472653444820862,
+        "accuracy": 0.6485076789336425,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5367099230013228
+      },
+      {
+        "min_samples_leaf": 20,
+        "smoothing_windows": 150,
+        "balanced_accuracy": 0.6736269957550634,
+        "accuracy": 0.6749492900608519,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5617858418027175
+      },
+      {
+        "min_samples_leaf": 50,
+        "smoothing_windows": 1,
+        "balanced_accuracy": 0.563082301657198,
+        "accuracy": 0.563894523326572,
+        "run_accuracy": 0.7083333333333334,
+        "roc_auc": 0.5248232479979471
+      },
+      {
+        "min_samples_leaf": 50,
+        "smoothing_windows": 30,
+        "balanced_accuracy": 0.629319587504207,
+        "accuracy": 0.6305418719211823,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5091506885342373
+      },
+      {
+        "min_samples_leaf": 50,
+        "smoothing_windows": 60,
+        "balanced_accuracy": 0.6464726517653872,
+        "accuracy": 0.6477832512315271,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5221014947296011
+      },
+      {
+        "min_samples_leaf": 50,
+        "smoothing_windows": 150,
+        "balanced_accuracy": 0.6658012124839698,
+        "accuracy": 0.6671979136482179,
+        "run_accuracy": 0.75,
+        "roc_auc": 0.5437889250750875
+      }
+    ]
+  },
+  "missing_values": {
+    "method": "mean of nearest valid previous and next window in the same run",
+    "interpolated_per_feature": {
+      "api_extruder_temperature_mean": 36,
+      "api_extruder_temperature_std": 36,
+      "api_extruder_temperature_slope": 36,
+      "api_extruder_temperature_error": 36,
+      "api_head_velocity_mean": 36,
+      "api_head_velocity_std": 36,
+      "accel_x_rms": 34,
+      "accel_x_std": 34,
+      "accel_x_peak_to_peak": 34,
+      "accel_x_dominant_frequency": 33,
+      "accel_x_kurtosis": 34,
+      "accel_y_rms": 34,
+      "accel_y_std": 34,
+      "accel_y_peak_to_peak": 34,
+      "accel_y_dominant_frequency": 33,
+      "accel_y_kurtosis": 34,
+      "accel_z_rms": 34,
+      "accel_z_std": 34,
+      "accel_z_peak_to_peak": 34,
+      "accel_z_dominant_frequency": 33,
+      "accel_z_kurtosis": 34,
+      "filament_velocity_mean": 30,
+      "filament_movement_rate_std": 30,
+      "filament_movement_fraction_pct": 30,
+      "filament_longest_no_movement_interval_s": 30
+    },
+    "remaining_missing": 199
+  },
+  "leakage_warnings": [],
+  "validation": {
+    "runs": [
+      "run_0001",
+      "run_0002",
+      "run_0004",
+      "run_0005",
+      "run_0006",
+      "run_0008",
+      "run_0010",
+      "run_0011",
+      "run_0013",
+      "run_0014",
+      "run_0015",
+      "run_0016",
+      "run_0017",
+      "run_0018",
+      "run_0020",
+      "run_0021",
+      "run_0022",
+      "run_0023",
+      "run_0024",
+      "run_0025",
+      "run_0026",
+      "run_0028",
+      "run_0029",
+      "run_0030"
+    ],
+    "windows": 13804,
+    "classes_present": [
+      0,
+      1
+    ],
+    "accuracy": 0.6749492900608519,
+    "run_accuracy": 0.75,
+    "precision": 0.7709049255441008,
+    "recall": 0.4910974897840047,
+    "f1": 0.5999821699206561,
+    "balanced_accuracy": 0.6736269957550634,
+    "roc_auc": 0.5617858418027175,
+    "confusion_matrix": [
+      [
+        5952,
+        1000
+      ],
+      [
+        3487,
+        3365
+      ]
+    ],
+    "per_run": [
+      {
+        "run_id": "run_0001",
+        "true_failing": 0,
+        "mean_failure_probability": 0.8158783073848814,
+        "fraction_windows_predicted_failing": 1.0
+      },
+      {
+        "run_id": "run_0002",
+        "true_failing": 1,
+        "mean_failure_probability": 0.5366633555163051,
+        "fraction_windows_predicted_failing": 0.9938176197836167
+      },
+      {
+        "run_id": "run_0004",
+        "true_failing": 1,
+        "mean_failure_probability": 0.5773472036370325,
+        "fraction_windows_predicted_failing": 0.9520833333333333
+      },
+      {
+        "run_id": "run_0005",
+        "true_failing": 1,
+        "mean_failure_probability": 0.615398097409009,
+        "fraction_windows_predicted_failing": 0.9786223277909739
+      },
+      {
+        "run_id": "run_0006",
+        "true_failing": 1,
+        "mean_failure_probability": 0.6484630667147909,
+        "fraction_windows_predicted_failing": 1.0
+      },
+      {
+        "run_id": "run_0008",
+        "true_failing": 0,
+        "mean_failure_probability": 0.42896638132058995,
+        "fraction_windows_predicted_failing": 0.07426597582037997
+      },
+      {
+        "run_id": "run_0010",
+        "true_failing": 0,
+        "mean_failure_probability": 0.406937960435528,
+        "fraction_windows_predicted_failing": 0.0
+      },
+      {
+        "run_id": "run_0011",
+        "true_failing": 0,
+        "mean_failure_probability": 0.42656450037741944,
+        "fraction_windows_predicted_failing": 0.00398406374501992
+      },
+      {
+        "run_id": "run_0013",
+        "true_failing": 0,
+        "mean_failure_probability": 0.4870719200283892,
+        "fraction_windows_predicted_failing": 0.26452599388379205
+      },
+      {
+        "run_id": "run_0014",
+        "true_failing": 0,
+        "mean_failure_probability": 0.47078631444097746,
+        "fraction_windows_predicted_failing": 0.03609022556390978
+      },
+      {
+        "run_id": "run_0015",
+        "true_failing": 0,
+        "mean_failure_probability": 0.42841707379469535,
+        "fraction_windows_predicted_failing": 0.0
+      },
+      {
+        "run_id": "run_0016",
+        "true_failing": 0,
+        "mean_failure_probability": 0.42363278010971556,
+        "fraction_windows_predicted_failing": 0.0
+      },
+      {
+        "run_id": "run_0017",
+        "true_failing": 0,
+        "mean_failure_probability": 0.4654848710006947,
+        "fraction_windows_predicted_failing": 0.04642857142857143
+      },
+      {
+        "run_id": "run_0018",
+        "true_failing": 0,
+        "mean_failure_probability": 0.45503577390725125,
+        "fraction_windows_predicted_failing": 0.01155115511551155
+      },
+      {
+        "run_id": "run_0020",
+        "true_failing": 0,
+        "mean_failure_probability": 0.4050767826506175,
+        "fraction_windows_predicted_failing": 0.0
+      },
+      {
+        "run_id": "run_0021",
+        "true_failing": 0,
+        "mean_failure_probability": 0.48126338495640775,
+        "fraction_windows_predicted_failing": 0.031088082901554404
+      },
+      {
+        "run_id": "run_0022",
+        "true_failing": 1,
+        "mean_failure_probability": 0.4198245719183783,
+        "fraction_windows_predicted_failing": 0.02158273381294964
+      },
+      {
+        "run_id": "run_0023",
+        "true_failing": 1,
+        "mean_failure_probability": 0.40763308772004275,
+        "fraction_windows_predicted_failing": 0.0
+      },
+      {
+        "run_id": "run_0024",
+        "true_failing": 1,
+        "mean_failure_probability": 0.318688106900942,
+        "fraction_windows_predicted_failing": 0.0
+      },
+      {
+        "run_id": "run_0025",
+        "true_failing": 1,
+        "mean_failure_probability": 0.39756106384036305,
+        "fraction_windows_predicted_failing": 0.0
+      },
+      {
+        "run_id": "run_0026",
+        "true_failing": 1,
+        "mean_failure_probability": 0.5325190264100019,
+        "fraction_windows_predicted_failing": 0.6378787878787879
+      },
+      {
+        "run_id": "run_0028",
+        "true_failing": 1,
+        "mean_failure_probability": 0.5848174944793496,
+        "fraction_windows_predicted_failing": 0.7754237288135594
+      },
+      {
+        "run_id": "run_0029",
+        "true_failing": 1,
+        "mean_failure_probability": 0.46744247528933935,
+        "fraction_windows_predicted_failing": 0.22476446837146702
+      },
+      {
+        "run_id": "run_0030",
+        "true_failing": 1,
+        "mean_failure_probability": 0.5319712604925716,
+        "fraction_windows_predicted_failing": 0.6883629191321499
+      }
+    ],
+    "skipped_runs": []
+  }
+}
