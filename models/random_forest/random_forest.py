@@ -2,9 +2,9 @@
 """Random Forest component-health classifiers trained on data/runs feature files.
 
 Run from the project root:
-    python models/random_forest/random_forest.py train
-    python models/random_forest/random_forest.py train --features api --exclude api_extruder_temperature_error
-    python models/random_forest/random_forest.py predict --run run_0010
+    python models/random_forest_1/random_forest.py train
+    python models/random_forest_1/random_forest.py train --features api --exclude api_extruder_temperature_error
+    python models/random_forest_1/random_forest.py predict --run run_0010
 
 Data (DATA_PIPELINE.md sections 9 and 12):
 - Each run's features/api_features.csv and features/sensor_features.csv are
@@ -19,12 +19,17 @@ Evaluation:
 - Leave-one-run-out: every run is predicted by a model that never saw any of
   its (overlapping) windows. A fold is skipped when its training runs contain
   only one class. Metrics are computed on the pooled out-of-fold predictions.
-- Preprocessing (median imputation + missing-value indicators) is fitted inside
-  each fold, so nothing is learned from the held-out run.
+- Missing values: a missing feature value is replaced by the mean of the nearest
+  valid value before and after it in the same run (windows ordered by start
+  time). Gaps at the start/end of a run, or features never recorded in a run,
+  stay NaN; RandomForestClassifier (scikit-learn >= 1.4) handles NaN natively.
+  The step uses only the run's own feature values (no labels, no other runs),
+  so it has nothing to fit and does not leak across folds. It does use the
+  following window, so it needs a completed run, not a live stream.
 - A leakage check warns when a feature group is available for only one class,
   e.g. sensor features recorded only during failing prints.
 
-Artifacts (models/random_forest/artifacts/):
+Artifacts (models/random_forest_1/artifacts/):
     <target>_model.joblib, <target>_oof_predictions.csv,
     <target>_feature_importance.csv, metrics.json
 """
@@ -40,7 +45,6 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.impute import SimpleImputer
 from sklearn.metrics import (balanced_accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score)
 from sklearn.pipeline import Pipeline
@@ -127,15 +131,40 @@ def select_features(api_cols: list[str], sensor_cols: list[str], group: str,
     return [c for c in columns if c not in exclude]
 
 
+def interpolate_missing(data: pd.DataFrame, features: list[str]) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Fill each missing feature value with the mean of its nearest valid neighbours in the same run.
+
+    Windows are ordered by window_start_utc inside each run; the "before" and
+    "after" values are the closest earlier and later windows where that feature
+    is present. Values are never taken from another run. A value is filled only
+    when both neighbours exist, so gaps at a run's start/end and features that
+    are absent for a whole run remain NaN.
+
+    Returns the filled copy (original row order) and the number of filled
+    values per feature.
+    """
+    start = pd.to_datetime(data["window_start_utc"], format="ISO8601")
+    order = data.assign(_start=start).sort_values(["run_id", "_start"], kind="stable").index
+    ordered = data.loc[order, features]
+    by_run = ordered.groupby(data.loc[order, "run_id"], sort=False)
+    neighbour_mean = (by_run.ffill() + by_run.bfill()) / 2   # NaN unless both sides exist
+    filled_mask = ordered.isna() & neighbour_mean.notna()
+
+    result = data.copy()
+    result.loc[order, features] = ordered.fillna(neighbour_mean)
+    counts = {column: int(n) for column, n in filled_mask.sum().items() if n}
+    return result, counts
+
+
 # ---------------------------------------------------------------------------
 # Model
 # ---------------------------------------------------------------------------
 
 def make_model(args) -> Pipeline:
     return Pipeline([
-        # Fitted per fold. Indicators let the forest use "feature unavailable"
-        # explicitly; see the leakage check for why that needs watching.
-        ("impute", SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True)),
+        # No imputer: values were interpolated beforehand (interpolate_missing)
+        # and the forest routes any remaining NaN natively. Missingness is
+        # therefore still usable by the model; see the leakage check.
         ("forest", RandomForestClassifier(
             n_estimators=args.trees,
             min_samples_leaf=args.min_leaf,
@@ -230,7 +259,11 @@ def print_metrics(target: str, metrics: dict) -> None:
 def train(args) -> None:
     data, api_cols, sensor_cols = load_dataset(args.runs)
     features = select_features(api_cols, sensor_cols, args.features, args.exclude)
+    # Interpolate on the full run sequence, then keep only windows that had at
+    # least one measured (not interpolated) feature.
     usable = data[features].notna().any(axis=1)
+    raw = data[usable].reset_index(drop=True)
+    data, interpolated = interpolate_missing(data, features)
     data = data[usable].reset_index(drop=True)
     X = data[features]
     groups = data["run_id"].to_numpy()
@@ -238,9 +271,15 @@ def train(args) -> None:
 
     print(f"{data['run_id'].nunique()} runs, {len(data)} windows with at least one "
           f"{args.features} feature ({len(features)} features)")
+    remaining = int(X.isna().sum().sum())
+    print(f"Interpolated {sum(interpolated.values())} missing values from neighbouring windows; "
+          f"{remaining} remain missing (run start/end or feature absent for the whole run)")
     summary = {"created_utc": datetime.now(timezone.utc).isoformat(), "features": features,
                "feature_group": args.features, "excluded": args.exclude,
                "threshold": args.threshold, "trees": args.trees, "min_leaf": args.min_leaf,
+               "missing_values": {"method": "mean of nearest valid previous and next window in the same run",
+                                  "interpolated_per_feature": interpolated,
+                                  "remaining_missing": remaining},
                "runs": sorted(data["run_id"].unique().tolist()), "targets": {}}
 
     for target in TARGETS:
@@ -252,7 +291,7 @@ def train(args) -> None:
             summary["targets"][target] = {"trained": False, "reason": "single class", "runs_per_class": runs_by_class}
             continue
 
-        warnings = leakage_check(data, y, api_cols, sensor_cols, features)
+        warnings = leakage_check(raw, y, api_cols, sensor_cols, features)
         for warning in warnings:
             print(f"  LEAKAGE WARNING: {warning}")
         oof, metrics = evaluate(data, X, y, groups, args)
@@ -263,8 +302,7 @@ def train(args) -> None:
         model = make_model(args).fit(X, y)
         joblib.dump({"model": model, "features": features, "target": target,
                      "threshold": args.threshold}, ARTIFACTS/f"{target}_model.joblib")
-        names = model.named_steps["impute"].get_feature_names_out(features)
-        importance = pd.DataFrame({"feature": names,
+        importance = pd.DataFrame({"feature": features,
                                    "importance": model.named_steps["forest"].feature_importances_}
                                   ).sort_values("importance", ascending=False)
         importance.to_csv(ARTIFACTS/f"{target}_feature_importance.csv", index=False)
@@ -290,7 +328,8 @@ def predict(args) -> None:
         missing = set(bundle["features"]) - set(data.columns)
         if missing:
             raise ValueError(f"{args.run} lacks features used by {target} model: {sorted(missing)}")
-        score = model.predict_proba(data[bundle["features"]])[:, list(model.classes_).index(1)]
+        filled, _ = interpolate_missing(data, bundle["features"])
+        score = model.predict_proba(filled[bundle["features"]])[:, list(model.classes_).index(1)]
         out[f"{target}_failing_score"] = score
         out[f"{target}_predicted"] = np.where(score >= bundle["threshold"], "failing", "healthy")
         print(f"{target}: {np.mean(score >= bundle['threshold']):.0%} of windows predicted failing "
