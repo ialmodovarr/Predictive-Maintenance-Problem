@@ -34,7 +34,7 @@ XGBoost uses the predefined mock split and the CNN's four run-stratified folds
 checked when available. Each fold trains from scratch; balanced sample weights
 are calculated from that fold's training windows. The final model starts fresh on
 all development runs, then scores the held-out test runs. Hyperparameters remain
-300 trees, depth 3, learning rate .05, subsample .8, colsample_bytree .8,
+300 trees, depth 3, learning rate .05, subsample 1.0, colsample_bytree .8,
 min_child_weight 5, reg_lambda 1, binary:logistic, logloss, hist, default max_bin
 256, n_jobs=-1 and seed 42. Threshold is .5; no early stopping, tuning, calibration,
 scaling or imputation is performed. Native NaN handling retains partial windows.

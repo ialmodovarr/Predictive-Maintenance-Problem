@@ -70,7 +70,7 @@ def make_model(args) -> XGBClassifier:
         max_depth=args.max_depth,
         learning_rate=args.learning_rate,
         subsample=0.8,
-        colsample_bytree=0.8,
+        colsample_bytree=1.0,
         min_child_weight=args.min_child_weight,
         reg_lambda=1.0,
         objective="binary:logistic",
