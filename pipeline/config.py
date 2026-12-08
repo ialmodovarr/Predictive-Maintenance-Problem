@@ -20,7 +20,7 @@ class Config:
     # gravity on the installed mount. Set it to 0 to keep X uncorrected.
     gravity_m_s2: float = 9.81
     x_gravity_offset_m_s2: float = 9.81
-    mm_per_turn: float = 50.270
+    mm_per_turn: float = 40.349
     feed_direction: int = 1
     window: float = 10
     stride: float = 2
