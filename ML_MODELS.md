@@ -1,12 +1,40 @@
 # Machine learning models
 
-## Scope and evidence
+## Current data, target and workflow
 
-The hybrid 1D-CNN classifies nozzle health only: healthy = 0, failing = 1.
-Existing feeder and motion labels and RF behavior are preserved. Every
-window inherits its print label; this is not a verified instantaneous fault-onset
-label. Scores are not calibrated physical probabilities. No live CNN integration
+All models (Random Forest family, XGBoost, hybrid 1D-CNN) read recordings from
+`data/final_runs`, written by `run_pipeline.py`, and predict one print-level label,
+`printer_health` (healthy = 0, failing = 1). The three component labels of
+`data/runs` and `data/mock_runs` are legacy; models no longer read those folders.
+Every model uses the same whole-run split, `data/final_runs/split.json`, created and
+extended by `python -m pipeline.final_split` (runs never move once assigned). Within
+each run label, about 70% of runs go to `train`, 15% to `validation` and 15% to `test`,
+assigned in run-number order; `train_validation` (train + validation) is also written
+for the models that run their own cross-validation (XGBoost, CNN, random_forest_rec).
+
+Models learn from individual 10-second windows (2-second stride) of all training
+runs, using all 28 features; every feature, including the means and dominant
+frequencies, is computed only from measurements inside its own window. To guard
+against memorizing runs, every run receives equal total sample weight, validation
+holds out whole runs, and RF training reports a memorization check comparing
+held-out 1-minute blocks of seen (train) runs with accuracy on the unseen validation runs. Window means
+that stay nearly constant within a print but differ between prints (for example
+temperature set points) can let a model recognise prints; a large memorization gap
+is the signal to investigate. The CNN keeps its approved 13 auxiliary inputs and
+its existing run-balanced weighting.
+
+RF and XGBoost provide a `live` command that scores each new window of the run being
+recorded and appends to `predictions/<dataset>/live/<run>_live_predictions.csv`.
+Every window inherits its print label; this is not a verified instantaneous fault-onset
+label. Exception: a run relabelled after recording (currently `run_0002`, failing from
+`window_0321`; `run_0006`, failing from `window_0177`; `run_0007`, failing from `window_0147`; `run_0008`, failing from `window_0153`, with its post-print windows `window_0621`–`window_0772` removed; `run_0009`, failing from `window_0074`; and `run_0010`, failing from `window_0369` at about 80% of the run although its filament stall begins at `window_0088`, with its last two zero-velocity windows removed; `run_0011`, failing in full, with its last three zero-velocity windows removed; `run_0012`, failing from `window_0050` (last 90% of the print) although no window shows forward feed, printed 5 °C cooler than the other runs; `run_0015`, failing from `window_0151`; `run_0016`, failing from `window_0085`, with its post-print zero-velocity windows `window_0457`–`window_0515` removed; `run_0017`, failing from `window_0089`; `run_0018`, failing from `window_0037` (last 90% of the print) although no window after the start-of-print purge shows feed, printed 10 °C cooler than the healthy runs; `run_0019`, failing in full, recorded from 19% progress; `run_0021`, failing in full; `run_0024`, failing from `window_0179`, an under-feeding run whose feed partly recovers after the switch; `run_0025`, failing in full, printed with a cold nozzle (about 33 °C) so that nozzle temperature alone identifies it; `run_0026`, failing from `window_0134`, an under-feeding run printed 20 °C cooler than the healthy runs; and `run_0027`, failing in full, also at 175 °C, with its last 91 windows `window_0489`–`window_0579` removed because their sensor features are missing after a clock discontinuity) has window labels that switch from healthy to failing, recorded in its
+`labels/label_changes.json`. The window labels are the training and evaluation targets;
+run-level uses (split stratification, per-run summaries) treat a run as failing if any
+window is failing, matching its `print_labels.csv`. The switch point is an operator
+annotation, not a measured onset (see DATA_PIPELINE.md §4). Scores are not calibrated physical probabilities. No live CNN integration
 is implemented. `run_pipeline.py` remains the live recording/feature entry point.
+Sections below that describe mock datasets, nozzle_health and data/runs record the
+earlier mock-data workflow and results.
 
 Mock recordings are temporary workflow data. Generated vibration, thermal and
 fault responses are provisional. Shared references include held-out recordings,
@@ -17,10 +45,14 @@ interpret results accordingly. Stationary filament intervals can be normal pause
 
 ## Random Forest and XGBoost
 
-Random Forest retains its original real-data default and leave-one-run-out evaluation.
-XGBoost now trains nozzle_health only (healthy=0, failing=1), defaulting to
-`data/mock_runs`. Select `--dataset runs` explicitly for real recordings and provide
-`--split-file` with disjoint train_validation and test run lists. Unexpected labels,
+Random Forest (`models/random_forest`) fits on the `train` runs only, scores the
+`validation` runs, and its `test` command scores the `test` runs once; the saved model
+is the one trained on `train` alone, so validation metrics describe it. With few runs
+per class, validation and test each hold only a few runs (for example one healthy run),
+so their metrics are coarse. `random_forest_rec` keeps leave-one-run-out validation
+on `train_validation`.
+XGBoost trains printer_health (healthy=0, failing=1) on `--dataset final_runs`
+(default) using `data/final_runs/split.json` unless `--split-file` is given. Unexpected labels,
 mixed feature versions, mismatched windows and invalid numeric inputs are rejected.
 The shared RF per-run loader remains unchanged. All 28 features remain selected by
 default; --features and --exclude remain available, including temperature error.
@@ -29,10 +61,10 @@ DATA_PIPELINE.md. Unexpected feature columns are rejected during training and
 prediction, including numeric generation metadata. Saved-model feature selections
 are checked against the same allowlist; CSV and model feature order is preserved.
 
-XGBoost uses the predefined mock split and the CNN's four run-stratified folds
-(sorted development IDs, shuffle=True, seed=42). Saved CNN fold assignments are
-checked when available. Each fold trains from scratch; balanced sample weights
-are calculated from that fold's training windows. The final model starts fresh on
+XGBoost uses the shared split and the CNN's four run-stratified folds
+(sorted development IDs, shuffle=True, seed=42). Each fold trains from scratch;
+run-balanced sample weights (equal total weight per run) come from that fold's
+training windows. The final model starts fresh on
 all development runs, then scores the held-out test runs. Hyperparameters remain
 300 trees, depth 3, learning rate .05, subsample .8, colsample_bytree .8,
 min_child_weight 5, reg_lambda 1, binary:logistic, logloss, hist, default max_bin
@@ -41,10 +73,10 @@ scaling or imputation is performed. Native NaN handling retains partial windows.
 All-selected-features-missing windows receive insufficient_data and blank predictions;
 they are counted explicitly and excluded from metric calculations and fitting.
 
-Generated outputs are under models/xgboost/artifacts/<mock_runs|runs>/:
-nozzle_health_model.joblib, nozzle_health_oof_predictions.csv,
-nozzle_health_test_predictions.csv, nozzle_health_feature_importance.csv and
-metrics.json. Existing nonempty output directories refuse training; deliberately
+Generated outputs are under models/xgboost/artifacts/final_runs/:
+printer_health_model.joblib, printer_health_oof_predictions.csv,
+printer_health_test_predictions.csv, printer_health_feature_importance.csv and
+metrics.json (earlier mock outputs keep their nozzle_health names). Existing nonempty output directories refuse training; deliberately
 archive prior outputs before rerunning. Legacy outputs remain untouched.
 The model bundle retains model/features/target/threshold and adds dataset,
 feature_version, training_runs, creation time and library versions. Only the final
@@ -60,13 +92,12 @@ the existing label consistency checks apply. Outputs under predictions/<dataset>
 retain identifiers, UTC boundaries, failing score and predicted class, adding status,
 available_feature_count and seen_in_training. A run absent from training is not
 necessarily independent of synthetic generation. Scores are not calibrated failure
-probabilities. Prediction remains offline; no live system is implemented.
+probabilities. `live` scores new windows of a recording in progress.
 
 ```powershell
-python models/xgboost/xgboost_model.py train --dataset mock_runs
-python models/xgboost/xgboost_model.py train --dataset runs --split-file path/to/split.json
-python models/xgboost/xgboost_model.py predict --dataset mock_runs --run run_0008
-python models/xgboost/xgboost_model.py predict --dataset runs --run run_0009
+python models/xgboost/xgboost_model.py train
+python models/xgboost/xgboost_model.py predict --run run_0008
+python models/xgboost/xgboost_model.py live
 ```
 
 Mock tests retain shared generation references, including held-out recordings;
@@ -202,8 +233,8 @@ single-process; benchmark before introducing workers or mixed precision.
 
 ## Splits, cross-validation and final training
 
-Mock test IDs remain 0003, 0007, 0009, 0012, 0019, 0027 as recorded in
-`data/mock_metadata/split.json`. Sorted development run IDs are stratified by label
+Test and development runs come from `data/final_runs/split.json`
+(`python -m pipeline.final_split`). Sorted development run IDs are stratified by label
 using four folds, shuffle=True and seed 42. Fold 0 supplies the fixed 18 training /
 6 validation split. Four-fold CV rotates the 24 development runs and saves each
 fold's exact IDs. No run crosses partitions. Empty eligible runs fail explicitly.
@@ -245,17 +276,18 @@ saved models. requirements-cnn.txt adds PyTorch while preserving recorder requir
 Run from repository root with the environment containing requirements-cnn.txt:
 
 ```powershell
-python models/cnn_1d/cnn_1d.py prepare --dataset mock
-python models/cnn_1d/cnn_1d.py train --dataset mock --experiment smoke_001 --smoke
-python models/cnn_1d/cnn_1d.py train --dataset mock --experiment baseline_001
-python models/cnn_1d/cnn_1d.py train --dataset mock --experiment baseline_001 --resume
-python models/cnn_1d/cnn_1d.py cross-validate --dataset mock --experiment cv_001
-python models/cnn_1d/cnn_1d.py final-train --dataset mock --experiment final_001 --cv-experiment cv_001
-python models/cnn_1d/cnn_1d.py evaluate --dataset mock --experiment final_001
-python models/cnn_1d/cnn_1d.py predict --dataset mock --experiment final_001 --runs run_0008
+python models/cnn_1d/cnn_1d.py prepare
+python models/cnn_1d/cnn_1d.py train --experiment smoke_001 --smoke
+python models/cnn_1d/cnn_1d.py train --experiment baseline_001
+python models/cnn_1d/cnn_1d.py train --experiment baseline_001 --resume
+python models/cnn_1d/cnn_1d.py cross-validate --experiment cv_001
+python models/cnn_1d/cnn_1d.py final-train --experiment final_001 --cv-experiment cv_001
+python models/cnn_1d/cnn_1d.py evaluate --experiment final_001
+python models/cnn_1d/cnn_1d.py predict --experiment final_001 --runs run_0008
 ```
 
-Use --config for an alternate settings JSON and --split-file for real data.
+`--dataset` defaults to `final` (data/final_runs). Use --config for an alternate
+settings JSON and --split-file for a split other than data/final_runs/split.json.
 The prepare command defaults to development runs; --runs can restrict preparation.
 Smoke mode uses two training runs and two validation runs (both classes), eight
 eligible windows per run, and two epochs. Its metrics are execution checks only.
@@ -269,7 +301,7 @@ requires the same configuration, split and normalization. CV has fold_0..fold_3
 subdirectories plus combined artifacts. New experiments refuse existing names.
 
 Prediction loads saved settings/scales and does not refit them. Outputs preserve
-run/window identifiers and UTC boundaries and contain nozzle scores and labels.
+run/window identifiers and UTC boundaries and contain printer_health scores and labels.
 Existing run labels are required by the current recorded-run loader. Live unlabeled
 inference is a later integration task. Cache and experiment outputs are ignored by
 Git. Never delete original data to rebuild a cache.
