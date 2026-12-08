@@ -3,6 +3,8 @@ __pycache__/
 
 /data/mock_runs/
 
+/data/runs/
+
 .venv-cnn/
 /data/cnn_cache/
 
