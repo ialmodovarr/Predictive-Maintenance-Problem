@@ -1,0 +1,126 @@
+{
+  "runs": [
+    {
+      "run": "run_0008",
+      "label": 1,
+      "candidate": 620,
+      "eligible": 498,
+      "rejected": 122,
+      "reasons": {
+        "insufficient_span": 1,
+        "missing_auxiliary": 17,
+        "late_receipt": 104
+      },
+      "classes": {
+        "0": {
+          "candidate": 152,
+          "eligible": 151
+        },
+        "1": {
+          "candidate": 468,
+          "eligible": 347
+        }
+      }
+    },
+    {
+      "run": "run_0013",
+      "label": 0,
+      "candidate": 558,
+      "eligible": 290,
+      "rejected": 268,
+      "reasons": {
+        "missing_auxiliary": 267,
+        "insufficient_count": 6,
+        "internal_gap": 45,
+        "late_receipt": 68
+      },
+      "classes": {
+        "0": {
+          "candidate": 558,
+          "eligible": 290
+        }
+      }
+    },
+    {
+      "run": "run_0016",
+      "label": 1,
+      "candidate": 456,
+      "eligible": 259,
+      "rejected": 197,
+      "reasons": {
+        "insufficient_span": 1,
+        "late_receipt": 2,
+        "missing_auxiliary": 193,
+        "insufficient_count": 10,
+        "internal_gap": 184
+      },
+      "classes": {
+        "0": {
+          "candidate": 84,
+          "eligible": 76
+        },
+        "1": {
+          "candidate": 372,
+          "eligible": 183
+        }
+      }
+    },
+    {
+      "run": "run_0025",
+      "label": 0,
+      "candidate": 612,
+      "eligible": 479,
+      "rejected": 133,
+      "reasons": {
+        "missing_auxiliary": 1,
+        "insufficient_count": 1,
+        "internal_gap": 5,
+        "late_receipt": 127
+      },
+      "classes": {
+        "0": {
+          "candidate": 612,
+          "eligible": 479
+        }
+      }
+    },
+    {
+      "run": "run_0027",
+      "label": 1,
+      "candidate": 488,
+      "eligible": 353,
+      "rejected": 135,
+      "reasons": {
+        "insufficient_span": 1,
+        "internal_gap": 10,
+        "invalid_acceleration": 124
+      },
+      "classes": {
+        "1": {
+          "candidate": 488,
+          "eligible": 353
+        }
+      }
+    }
+  ],
+  "classes": {
+    "0": {
+      "candidate": 1406,
+      "eligible": 996
+    },
+    "1": {
+      "candidate": 1328,
+      "eligible": 883
+    }
+  },
+  "reasons": {
+    "insufficient_span": 3,
+    "missing_auxiliary": 478,
+    "late_receipt": 301,
+    "insufficient_count": 17,
+    "internal_gap": 244,
+    "invalid_acceleration": 124
+  },
+  "candidate": 2734,
+  "eligible": 1879
+}

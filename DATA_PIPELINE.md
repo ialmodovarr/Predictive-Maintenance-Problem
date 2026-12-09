@@ -349,11 +349,15 @@ UTC mapping and its remaining latency/drift uncertainty.
 
 The downstream CLI is `python models/cnn_1d/cnn_1d.py`. `run_pipeline.py` remains
 responsible for live raw collection and feature generation. The CNN does not run
-inside the collector. Explicit --dataset mock selects data/mock_runs; --dataset
-real selects data/runs. Never merge these roots implicitly.
+inside the collector. The default dataset is `final_runs`, with whole-run
+assignments in `data/final_runs/cnn_split.json`. Explicit `--dataset mock`
+selects `data/mock_runs` and `--dataset real` selects legacy `data/runs`.
 
 1. Read authoritative print labels and matching API/sensor feature rows. Join by
-   run/window ID and verify identical UTC boundaries and labels. Require existing
+   run/window ID and verify identical UTC boundaries and labels. Final recordings
+   use each window's `printer_health` as the target. The run label is failing if
+   any window is failing and is used for stratification. For mixed labels, verify
+   the transition against `labels/label_changes.json`. Require existing
    ten-second half-open windows at two-second strides and verified feature version 5.
 2. Stream raw sensor CSV and decode record_json. Use mapped timestamp_utc, retain
    segment meaning, exclude malformed/out-of-order data, and reject ambiguous
@@ -380,6 +384,7 @@ real selects data/runs. Never merge these roots implicitly.
    Save preprocessing, splits, source fingerprints, model weights and evaluation
    reports per experiment. Full architecture/training contracts are in ML_MODELS.md.
 
-Mock preprocessing is provisional. Test recordings must not inform parameter
+The 767 Hz preprocessing baseline was selected for mock data and still needs
+an eligibility audit on final recordings. Test recordings must not inform parameter
 selection. Shared generator references limit statistical independence. Print labels
 represent experimental conditions rather than verified instantaneous failure onset.

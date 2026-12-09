@@ -49,12 +49,12 @@ window eligibility, boundary interpolation and caching. Collection still uses ru
 ```powershell
 python -m venv .venv-cnn
 .\.venv-cnn\Scripts\python.exe -m pip install -r requirements-cnn.txt
-.\.venv-cnn\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv-cnn\Scripts\python.exe models/cnn_1d/cnn_1d.py train --dataset mock --experiment smoke_001 --smoke
+.\.venv-cnn\Scripts\python.exe -m unittest discover -s tests -p test_cnn_final_runs.py -v
+.\.venv-cnn\Scripts\python.exe models/cnn_1d/cnn_1d.py --help
 ```
 
-Smoke mode checks execution using a small development-only subset. Use unique
-experiment names. See ML_MODELS.md for preparation, full training, CV, final fitting,
-test evaluation and saved-model prediction commands. Generated caches and artifacts
-are ignored by Git; original recordings and the existing RF/XGBoost interfaces are
-preserved. Mock metrics do not establish real-world fault-detection performance.
+The CNN defaults to `data/final_runs`, reads `data/final_runs/cnn_split.json`,
+and predicts window-level `printer_health`. See ML_MODELS.md for preparation,
+training and evaluation commands plus the current eligibility blockers. Smoke
+mode runs a small development-only training check. Mock metrics do not establish
+real-world fault-detection performance.

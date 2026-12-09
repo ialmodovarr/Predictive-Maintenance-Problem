@@ -1,0 +1,34 @@
+{
+  "current": {
+    "parameters": 4625,
+    "mean_fold": {
+      "balanced_accuracy": 0.5528308776241542,
+      "healthy_recall": 0.5260680065810877,
+      "recall": 0.5795937486672207,
+      "roc_auc": 0.6027168742714182,
+      "validation_loss": 0.6788186289861029
+    },
+    "fold_balanced_accuracy": [
+      0.5859160252551523,
+      0.47474973145214433,
+      0.7299855317096696,
+      0.4206722220796504
+    ]
+  },
+  "narrower_last_layer": {
+    "parameters": 3849,
+    "mean_fold": {
+      "balanced_accuracy": 0.516764126343889,
+      "healthy_recall": 0.3705746512633206,
+      "recall": 0.6629536014244573,
+      "roc_auc": 0.5561678194275129,
+      "validation_loss": 0.6984547008291973
+    },
+    "fold_balanced_accuracy": [
+      0.4496231402962279,
+      0.45679313239634955,
+      0.6185667780495367,
+      0.5420734546334417
+    ]
+  }
+}
