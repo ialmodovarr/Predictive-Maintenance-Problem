@@ -11,3 +11,6 @@ __pycache__/
 # Keep training-resumption checkpoints local.
 /models/cnn_1d/experiments/**/resume_checkpoint.ptmock_runs/
 data/final_runs/*/raw/sensor_raw.csv
+data/final_runs/*/raw/api_raw.csv
+data/final_runs.zip
+data/final_runs/

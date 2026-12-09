@@ -2,18 +2,15 @@
 
 ## Current data, target and workflow
 
-All models (Random Forest family, XGBoost, hybrid 1D-CNN) read recordings from
-`data/final_runs`, written by `run_pipeline.py`, and predict one print-level label,
-`printer_health` (healthy = 0, failing = 1). The three component labels of
-`data/runs` and `data/mock_runs` are legacy; models no longer read those folders.
-Every model uses the same whole-run split, `data/final_runs/split.json`, created and
-extended by `python -m pipeline.final_split` (runs never move once assigned). Within
-each run label, about 70% of runs go to `train`, 15% to `validation` and 15% to `test`,
-assigned in run-number order; `train_validation` (train + validation) is also written
-for the models that run their own cross-validation (XGBoost, CNN, random_forest_rec).
+The hybrid 1D-CNN defaults to `data/final_runs` and predicts each window's
+`printer_health` (healthy = 0, failing = 1). It uses
+`data/final_runs/cnn_split.json` for its whole-run assignments. The Random Forest
+and XGBoost split described below is separate. Explicit CNN options
+`--dataset mock` and `--dataset real` retain the legacy nozzle target for
+`data/mock_runs` and `data/runs`, respectively.
 
-Models learn from individual 10-second windows (2-second stride) of all training
-runs, using all 28 features; every feature, including the means and dominant
+Models learn from individual 10-second windows (2-second stride) of their training
+runs. For the 28 tabular features, every feature, including the means and dominant
 frequencies, is computed only from measurements inside its own window. To guard
 against memorizing runs, every run receives equal total sample weight, validation
 holds out whole runs, and RF training reports a memorization check comparing
@@ -27,7 +24,7 @@ RF and XGBoost provide a `live` command that scores each new window of the run b
 recorded and appends to `predictions/<dataset>/live/<run>_live_predictions.csv`.
 Every window inherits its print label; this is not a verified instantaneous fault-onset
 label. Exception: a run relabelled after recording (currently `run_0002`, failing from
-`window_0321`; `run_0006`, failing from `window_0177`; `run_0007`, failing from `window_0147`; `run_0008`, failing from `window_0153`, with its post-print windows `window_0621`–`window_0772` removed; `run_0009`, failing from `window_0074`; and `run_0010`, failing from `window_0369` at about 80% of the run although its filament stall begins at `window_0088`, with its last two zero-velocity windows removed; `run_0011`, failing in full, with its last three zero-velocity windows removed; `run_0012`, failing from `window_0050` (last 90% of the print) although no window shows forward feed, printed 5 °C cooler than the other runs; `run_0015`, failing from `window_0151`; `run_0016`, failing from `window_0085`, with its post-print zero-velocity windows `window_0457`–`window_0515` removed; `run_0017`, failing from `window_0089`; `run_0018`, failing from `window_0037` (last 90% of the print) although no window after the start-of-print purge shows feed, printed 10 °C cooler than the healthy runs; `run_0019`, failing in full, recorded from 19% progress; `run_0021`, failing in full; `run_0024`, failing from `window_0179`, an under-feeding run whose feed partly recovers after the switch; `run_0025`, failing in full, printed with a cold nozzle (about 33 °C) so that nozzle temperature alone identifies it; `run_0026`, failing from `window_0134`, an under-feeding run printed 20 °C cooler than the healthy runs; and `run_0027`, failing in full, also at 175 °C, with its last 91 windows `window_0489`–`window_0579` removed because their sensor features are missing after a clock discontinuity) has window labels that switch from healthy to failing, recorded in its
+`window_0321`; `run_0006`, failing from `window_0177`; `run_0007`, failing from `window_0147`; `run_0008`, failing from `window_0153`, with its post-print windows `window_0621`–`window_0772` removed; `run_0009`, failing from `window_0074`; and `run_0010`, failing from `window_0369` at about 80% of the run although its filament stall begins at `window_0088`, with its last two zero-velocity windows removed; `run_0011`, failing in full, with its last three zero-velocity windows removed; `run_0012`, failing from `window_0050` (last 90% of the print) although no window shows forward feed, printed 5 °C cooler than the other runs; `run_0015`, failing from `window_0151`; `run_0016`, failing from `window_0085`, with its post-print zero-velocity windows `window_0457`–`window_0515` removed; `run_0017`, failing from `window_0089`; `run_0018`, failing from `window_0037` (last 90% of the print) although no window after the start-of-print purge shows feed, printed 10 °C cooler than the healthy runs; `run_0019`, failing in full, recorded from 19% progress; `run_0021`, failing in full; `run_0024`, failing from `window_0179`, an under-feeding run whose feed partly recovers after the switch; `run_0026`, failing from `window_0134`, an under-feeding run printed 20 °C cooler than the healthy runs; and `run_0027`, failing in full, also at 175 °C, with its last 91 windows `window_0489`–`window_0579` removed because their sensor features are missing after a clock discontinuity) has window labels that switch from healthy to failing, recorded in its
 `labels/label_changes.json`. The window labels are the training and evaluation targets;
 run-level uses (split stratification, per-run summaries) treat a run as failing if any
 window is failing, matching its `print_labels.csv`. The switch point is an operator
@@ -174,11 +171,12 @@ never extrapolate, zero-fill, stretch time, or interpolate across segments.
 A future online implementation must wait for boundary observations and respect
 arrival latency; the offline algorithm is not a zero-look-ahead guarantee.
 
-`data/cnn_cache/<mock|real>/<fingerprint>/run_NNNN/` contains unnormalized
+`data/cnn_cache/<dataset>/<fingerprint>/run_NNNN/` contains unnormalized
 `acceleration.npy`, `auxiliary.npy`, `windows.csv`, `eligibility.csv`, and
 `manifest.json`. Each run has its own source/preprocessing fingerprint. Source
-hashes cover raw sensor CSV, both feature CSVs, labels and settings. The manifest
-also records feature order, configuration, and preprocessing version. Changing
+hashes cover raw sensor CSV, both feature CSVs, print labels, settings, and for
+final runs any label change annotation. Final-run manifests record the target
+and label mapping as well as feature order, configuration, and version. Changing
 preparation semantics requires incrementing that version. No cache crosses dataset
 roots. Preparation streams CSV and retains compact arrays for one run at a time.
 
@@ -233,38 +231,68 @@ single-process; benchmark before introducing workers or mixed precision.
 
 ## Splits, cross-validation and final training
 
-Test and development runs come from `data/final_runs/split.json`
-(`python -m pipeline.final_split`). Sorted development run IDs are stratified by label
-using four folds, shuffle=True and seed 42. Fold 0 supplies the fixed 18 training /
-6 validation split. Four-fold CV rotates the 24 development runs and saves each
-fold's exact IDs. No run crosses partitions. Empty eligible runs fail explicitly.
-Real datasets require an explicit split JSON with train_validation and test lists;
-four-fold operation requires at least four development runs per class.
+Test and development runs come from the `test` and `train_validation` lists in
+`data/final_runs/cnn_split.json`. The five test runs are 0008, 0013, 0016, 0025
+and 0027. The 22 development run IDs are sorted and stratified on their
+`print_labels.csv` label in four folds with shuffle=True and seed 42. The
+training/validation counts are 16/6, 16/6, 17/5 and 17/5. The fixed `train`
+command uses fold 0. CV saves the exact IDs in each fold and validates each
+development run once. Four-fold operation requires at least four development
+runs per run-level class. Runs with zero eligible windows remain assigned but
+are excluded from fitting and scoring and listed in the experiment reports.
+Each final-runs training and validation partition needs eligible windows of both
+classes. Normalization uses eligible training runs only.
 
 After non-smoke CV, final_plan.json records the integer median best epoch (minimum
 one) and per-epoch median learning rate across folds, carrying a fold's last LR
-forward when needed. Final training starts a fresh network on all 24 development
+forward when needed. Final training starts a fresh network on all 22 development
 runs, refits normalization, and uses that fixed epoch count/LR schedule without
 validation or test-driven stopping. Final testing then evaluates the saved final
-model on the reserved six runs. Dataset/config/split mismatches and smoke-derived
+model on the reserved five runs. Dataset/target/config/split mismatches and smoke-derived
 final plans are rejected. Do not repeatedly tune against the final test report.
+
+## Comparing learning rate and dropout
+
+Run each configuration on the same four development folds. The standard
+per-epoch validation, checkpoint selection, learning-rate scheduler, and early
+stopping apply to every configuration. `lr` sets the starting learning rate.
+
+| Experiment | Config under `models/cnn_1d/` | Starting learning rate | Dropout |
+|---|---|---:|---:|
+| `cv_baseline` | `config.json` | 0.001 | 0.20 |
+| `cv_lower_lr` | `configs/lower_lr.json` | 0.0003 | 0.20 |
+| `cv_higher_dropout` | `configs/higher_dropout.json` | 0.001 | 0.30 |
+| `cv_both` | `configs/lower_lr_higher_dropout.json` | 0.0003 | 0.30 |
+
+```powershell
+python models/cnn_1d/cnn_1d.py cross-validate --experiment cv_baseline
+python models/cnn_1d/cnn_1d.py cross-validate --experiment cv_lower_lr --config models/cnn_1d/configs/lower_lr.json
+python models/cnn_1d/cnn_1d.py cross-validate --experiment cv_higher_dropout --config models/cnn_1d/configs/higher_dropout.json
+python models/cnn_1d/cnn_1d.py cross-validate --experiment cv_both --config models/cnn_1d/configs/lower_lr_higher_dropout.json
+```
+
+Compare mean validation balanced accuracy across the four fold reports in
+`fold_*/artifacts/metrics.json`. Also inspect failing-class recall and the scores
+of individual folds. Use the selected experiment's `--cv-experiment` and matching
+`--config` for `final-train`. Reserve the test runs for final evaluation.
 
 ## Evaluation report generation
 
 `evaluate.py` scores the selected checkpoint against recorded labels. It writes
 precision, recall, F1 (failing class), balanced accuracy, confusion matrix ordered
 [healthy,failing], window counts, evaluated runs and per-run summaries matching
-existing RF/XGBoost conventions. Per-run summaries contain true label, fraction
-predicted failing and mean score; they are not a separate print classifier.
+existing RF/XGBoost conventions. Per-run summaries use the original print label
+and include scored window counts by true label, a window confusion matrix,
+the fraction predicted failing and the mean score.
 Undefined metrics are null. Classification metrics pool windows; early stopping
 uses run-balanced BCE. Clearly distinguish these weightings.
 
 Fixed training produces validation_predictions.csv and metrics.json. CV saves fold
-reports and pooled nozzle_health_oof_predictions.csv plus metrics.json. Final test
+reports and pooled printer_health_oof_predictions.csv plus metrics.json. Final test
 reports live in test_evaluation/ to preserve prior experiment records. history.csv
 contains epoch training/validation losses and learning rates. No graphical report
 is generated in this baseline. Eligibility reports record rejection reasons and
-run IDs for retention analysis; auxiliary completeness can reduce acceleration-only
+run IDs and retention counts by window label; auxiliary completeness can reduce acceleration-only
 retention. Final numbers must come from preparation rather than assumed audit values.
 
 ## Source files, interfaces and artifacts
@@ -283,38 +311,47 @@ python models/cnn_1d/cnn_1d.py train --experiment baseline_001 --resume
 python models/cnn_1d/cnn_1d.py cross-validate --experiment cv_001
 python models/cnn_1d/cnn_1d.py final-train --experiment final_001 --cv-experiment cv_001
 python models/cnn_1d/cnn_1d.py evaluate --experiment final_001
-python models/cnn_1d/cnn_1d.py predict --experiment final_001 --runs run_0008
+python models/cnn_1d/cnn_1d.py predict --experiment final_001 --runs run_0006
 ```
 
-`--dataset` defaults to `final` (data/final_runs). Use --config for an alternate
-settings JSON and --split-file for a split other than data/final_runs/split.json.
+`--dataset` defaults to `final_runs`. Use `--config` for alternate settings and
+`--split-file` to override `data/final_runs/cnn_split.json`. The legacy mock
+workflow defaults to `data/mock_metadata/split.json`, and legacy real recordings
+require an explicit `--split-file`.
 The prepare command defaults to development runs; --runs can restrict preparation.
 Smoke mode uses two training runs and two validation runs (both classes), eight
 eligible windows per run, and two epochs. Its metrics are execution checks only.
 
-`experiments/<name>/artifacts/` holds model.pt (state dictionary), config.json,
+`experiments/final_runs/<name>/artifacts/` holds model.pt (state dictionary), config.json,
 preprocessing.json, splits.json, provenance.json, selection.json, history.csv,
 metrics.json and validation predictions as applicable. Resume checkpoints contain
 current weights, optimizer/scheduler state, RNG state and stopping counters. Resume
 only trusted local checkpoints; it uses full PyTorch deserialization. Resume
 requires the same configuration, split and normalization. CV has fold_0..fold_3
 subdirectories plus combined artifacts. New experiments refuse existing names.
+Legacy experiment paths remain `experiments/<name>/`.
 
 Prediction loads saved settings/scales and does not refit them. Outputs preserve
 run/window identifiers and UTC boundaries and contain printer_health scores and labels.
 Existing run labels are required by the current recorded-run loader. Live unlabeled
-inference is a later integration task. Cache and experiment outputs are ignored by
-Git. Never delete original data to rebuild a cache.
+inference is a later integration task. Never delete original data to rebuild a cache.
 
 ## Verification and limitations
 
-Run `python -m unittest discover -s tests -v` in the CNN environment. Focused tests
+Use `python -m unittest discover -s tests -p test_cnn_final_runs.py -v` in the
+CNN environment for migration checks without training. Existing CNN tests
 cover shapes, parameter count, gradients, serialization, interpolation, endpoint
 support, gaps, segments, invalid XYZ, equal-run normalization/weighting, metric
 conventions and scheduler patience. Integration smoke training verifies actual mock
 files, artifact writing and checkpoint evaluation. Passing these tests establishes
 software behavior, not fault detection accuracy. Full CV and final testing are
 separate expensive commands after data correctness is verified.
+
+The final-runs migration was checked without training or scoring a model.
+`run_0002` and `run_0028` currently have no windows with all 13 auxiliary inputs
+finite. Both also failed the existing raw acceleration checks. `run_0028` has
+five candidate windows and no raw sensor samples. These runs will be reported
+as skipped; eligibility of the remaining runs still needs verification.
 
 
 ### Implementation verification record
