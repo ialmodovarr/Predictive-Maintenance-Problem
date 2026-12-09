@@ -1,0 +1,451 @@
+{
+  "runs": [
+    {
+      "run": "run_0001",
+      "label": 0,
+      "candidate": 684,
+      "eligible": 543,
+      "rejected": 141,
+      "reasons": {
+        "insufficient_span": 1,
+        "missing_auxiliary": 139,
+        "internal_gap": 127
+      },
+      "classes": {
+        "0": {
+          "candidate": 684,
+          "eligible": 543
+        }
+      }
+    },
+    {
+      "run": "run_0002",
+      "label": 1,
+      "candidate": 641,
+      "eligible": 0,
+      "rejected": 641,
+      "reasons": {
+        "missing_auxiliary": 641,
+        "insufficient_span": 1,
+        "internal_gap": 635,
+        "insufficient_count": 5
+      },
+      "classes": {
+        "0": {
+          "candidate": 320,
+          "eligible": 0
+        },
+        "1": {
+          "candidate": 321,
+          "eligible": 0
+        }
+      }
+    },
+    {
+      "run": "run_0003",
+      "label": 0,
+      "candidate": 710,
+      "eligible": 443,
+      "rejected": 267,
+      "reasons": {
+        "insufficient_span": 1,
+        "late_receipt": 251,
+        "missing_auxiliary": 23,
+        "insufficient_count": 10,
+        "internal_gap": 5
+      },
+      "classes": {
+        "0": {
+          "candidate": 710,
+          "eligible": 443
+        }
+      }
+    },
+    {
+      "run": "run_0005",
+      "label": 0,
+      "candidate": 643,
+      "eligible": 414,
+      "rejected": 229,
+      "reasons": {
+        "insufficient_span": 1,
+        "late_receipt": 223,
+        "missing_auxiliary": 5,
+        "insufficient_count": 5
+      },
+      "classes": {
+        "0": {
+          "candidate": 643,
+          "eligible": 414
+        }
+      }
+    },
+    {
+      "run": "run_0006",
+      "label": 1,
+      "candidate": 501,
+      "eligible": 284,
+      "rejected": 217,
+      "reasons": {
+        "insufficient_span": 1,
+        "late_receipt": 216
+      },
+      "classes": {
+        "0": {
+          "candidate": 176,
+          "eligible": 175
+        },
+        "1": {
+          "candidate": 325,
+          "eligible": 109
+        }
+      }
+    },
+    {
+      "run": "run_0007",
+      "label": 1,
+      "candidate": 550,
+      "eligible": 549,
+      "rejected": 1,
+      "reasons": {
+        "missing_auxiliary": 1,
+        "insufficient_count": 1
+      },
+      "classes": {
+        "0": {
+          "candidate": 146,
+          "eligible": 145
+        },
+        "1": {
+          "candidate": 404,
+          "eligible": 404
+        }
+      }
+    },
+    {
+      "run": "run_0009",
+      "label": 1,
+      "candidate": 505,
+      "eligible": 504,
+      "rejected": 1,
+      "reasons": {
+        "insufficient_count": 1
+      },
+      "classes": {
+        "0": {
+          "candidate": 73,
+          "eligible": 72
+        },
+        "1": {
+          "candidate": 432,
+          "eligible": 432
+        }
+      }
+    },
+    {
+      "run": "run_0010",
+      "label": 1,
+      "candidate": 459,
+      "eligible": 458,
+      "rejected": 1,
+      "reasons": {
+        "insufficient_span": 1
+      },
+      "classes": {
+        "0": {
+          "candidate": 368,
+          "eligible": 367
+        },
+        "1": {
+          "candidate": 91,
+          "eligible": 91
+        }
+      }
+    },
+    {
+      "run": "run_0011",
+      "label": 1,
+      "candidate": 417,
+      "eligible": 416,
+      "rejected": 1,
+      "reasons": {
+        "insufficient_span": 1
+      },
+      "classes": {
+        "1": {
+          "candidate": 417,
+          "eligible": 416
+        }
+      }
+    },
+    {
+      "run": "run_0012",
+      "label": 1,
+      "candidate": 609,
+      "eligible": 608,
+      "rejected": 1,
+      "reasons": {
+        "insufficient_span": 1
+      },
+      "classes": {
+        "0": {
+          "candidate": 49,
+          "eligible": 48
+        },
+        "1": {
+          "candidate": 560,
+          "eligible": 560
+        }
+      }
+    },
+    {
+      "run": "run_0014",
+      "label": 0,
+      "candidate": 537,
+      "eligible": 531,
+      "rejected": 6,
+      "reasons": {
+        "missing_auxiliary": 1,
+        "insufficient_count": 6
+      },
+      "classes": {
+        "0": {
+          "candidate": 537,
+          "eligible": 531
+        }
+      }
+    },
+    {
+      "run": "run_0017",
+      "label": 1,
+      "candidate": 415,
+      "eligible": 414,
+      "rejected": 1,
+      "reasons": {
+        "missing_auxiliary": 1,
+        "insufficient_count": 1
+      },
+      "classes": {
+        "0": {
+          "candidate": 88,
+          "eligible": 87
+        },
+        "1": {
+          "candidate": 327,
+          "eligible": 327
+        }
+      }
+    },
+    {
+      "run": "run_0018",
+      "label": 1,
+      "candidate": 424,
+      "eligible": 423,
+      "rejected": 1,
+      "reasons": {
+        "insufficient_span": 1
+      },
+      "classes": {
+        "0": {
+          "candidate": 36,
+          "eligible": 35
+        },
+        "1": {
+          "candidate": 388,
+          "eligible": 388
+        }
+      }
+    },
+    {
+      "run": "run_0019",
+      "label": 1,
+      "candidate": 378,
+      "eligible": 369,
+      "rejected": 9,
+      "reasons": {
+        "missing_auxiliary": 7,
+        "insufficient_count": 7,
+        "late_receipt": 2
+      },
+      "classes": {
+        "1": {
+          "candidate": 378,
+          "eligible": 369
+        }
+      }
+    },
+    {
+      "run": "run_0020",
+      "label": 0,
+      "candidate": 520,
+      "eligible": 502,
+      "rejected": 18,
+      "reasons": {
+        "insufficient_span": 1,
+        "insufficient_count": 15,
+        "internal_gap": 2
+      },
+      "classes": {
+        "0": {
+          "candidate": 520,
+          "eligible": 502
+        }
+      }
+    },
+    {
+      "run": "run_0021",
+      "label": 1,
+      "candidate": 563,
+      "eligible": 543,
+      "rejected": 20,
+      "reasons": {
+        "insufficient_span": 1,
+        "internal_gap": 13,
+        "insufficient_count": 6
+      },
+      "classes": {
+        "1": {
+          "candidate": 563,
+          "eligible": 543
+        }
+      }
+    },
+    {
+      "run": "run_0022",
+      "label": 0,
+      "candidate": 637,
+      "eligible": 604,
+      "rejected": 33,
+      "reasons": {
+        "missing_auxiliary": 6,
+        "insufficient_count": 27,
+        "internal_gap": 6
+      },
+      "classes": {
+        "0": {
+          "candidate": 637,
+          "eligible": 604
+        }
+      }
+    },
+    {
+      "run": "run_0023",
+      "label": 0,
+      "candidate": 594,
+      "eligible": 573,
+      "rejected": 21,
+      "reasons": {
+        "insufficient_span": 1,
+        "internal_gap": 13,
+        "insufficient_count": 7
+      },
+      "classes": {
+        "0": {
+          "candidate": 594,
+          "eligible": 573
+        }
+      }
+    },
+    {
+      "run": "run_0024",
+      "label": 1,
+      "candidate": 615,
+      "eligible": 609,
+      "rejected": 6,
+      "reasons": {
+        "insufficient_count": 6
+      },
+      "classes": {
+        "0": {
+          "candidate": 178,
+          "eligible": 177
+        },
+        "1": {
+          "candidate": 437,
+          "eligible": 432
+        }
+      }
+    },
+    {
+      "run": "run_0026",
+      "label": 1,
+      "candidate": 569,
+      "eligible": 536,
+      "rejected": 33,
+      "reasons": {
+        "insufficient_span": 1,
+        "insufficient_count": 12,
+        "internal_gap": 20
+      },
+      "classes": {
+        "0": {
+          "candidate": 133,
+          "eligible": 127
+        },
+        "1": {
+          "candidate": 436,
+          "eligible": 409
+        }
+      }
+    },
+    {
+      "run": "run_0028",
+      "label": 0,
+      "candidate": 5,
+      "eligible": 0,
+      "rejected": 5,
+      "reasons": {
+        "missing_auxiliary": 5,
+        "no_acceleration": 5
+      },
+      "classes": {
+        "0": {
+          "candidate": 5,
+          "eligible": 0
+        }
+      }
+    },
+    {
+      "run": "run_0029",
+      "label": 1,
+      "candidate": 577,
+      "eligible": 24,
+      "rejected": 553,
+      "reasons": {
+        "missing_auxiliary": 544,
+        "insufficient_count": 502,
+        "late_receipt": 51
+      },
+      "classes": {
+        "0": {
+          "candidate": 47,
+          "eligible": 9
+        },
+        "1": {
+          "candidate": 530,
+          "eligible": 15
+        }
+      }
+    }
+  ],
+  "classes": {
+    "0": {
+      "candidate": 5944,
+      "eligible": 4852
+    },
+    "1": {
+      "candidate": 5609,
+      "eligible": 4495
+    }
+  },
+  "reasons": {
+    "insufficient_span": 13,
+    "missing_auxiliary": 1373,
+    "internal_gap": 821,
+    "insufficient_count": 611,
+    "late_receipt": 743,
+    "no_acceleration": 5
+  },
+  "candidate": 11553,
+  "eligible": 9347
+}

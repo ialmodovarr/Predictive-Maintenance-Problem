@@ -1,0 +1,968 @@
+{
+  "dataset": "final_runs",
+  "target": "printer_health",
+  "label_mapping": {
+    "healthy": 0,
+    "failing": 1
+  },
+  "features": [
+    "api_extruder_temperature_mean",
+    "api_extruder_temperature_std",
+    "api_extruder_temperature_slope",
+    "api_extruder_temperature_error",
+    "api_head_velocity_mean",
+    "api_head_velocity_std",
+    "filament_velocity_mean",
+    "filament_movement_rate_std",
+    "filament_movement_fraction_pct",
+    "filament_longest_no_movement_interval_s",
+    "thermocouple_temperature_mean",
+    "thermocouple_temperature_std",
+    "thermocouple_temperature_slope"
+  ],
+  "python": "3.12.5",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.5.5",
+  "device": "cpu",
+  "smoke_window_limit": null,
+  "cache_manifests": [
+    {
+      "dataset": "final_runs",
+      "run": "run_0001",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0001",
+      "fingerprint": "d488dcda322c5375a0904ff3417fbb8d4a23ca59697e5cfa61d76d2f81e07119",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "cf07d6aee472cd9f16527e4ff10d9cebed8fca5185ebb10a0e6077ec8f1a19d3",
+        "features\\api_features.csv": "49bea704666bac677665f1ebe643818139eff6ee7acfac6c55166db9ae738e1a",
+        "features\\sensor_features.csv": "83dd2face9ce06a1afd48ed84d7c7fbcea511bd5e1471fd1869b815461788876",
+        "labels\\print_labels.csv": "2f8fff52720359317765883fd6528592ef564261f511e837e444449d22f58f93",
+        "settings.json": "804a4f718c6d87dc588e692a40f69f9d03a9079d6891d5ac705440f3dd89d2a1"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 684,
+      "eligible": 543,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0002",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0002",
+      "fingerprint": "8dea5863387f13650555297af4737202a13d4e28a69eeacc27b8a4441be23d90",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "847afc4ee9a920da14f2255674ce05b5524345df6bde2d0973d9792a09232637",
+        "features\\api_features.csv": "333aa152a800d5d1dff1bcc50a64a2995a78bf1a1da495dcea4c04cf06e55de9",
+        "features\\sensor_features.csv": "28fc6f3d5fbf08f373f6781077d2b84cd7a820751eddddee16eebbdf1863c44b",
+        "labels\\print_labels.csv": "ab10ec2705003fe8786bf8d402ad6282077944929883dd8df9ec5fc9e7ae0e93",
+        "settings.json": "52306376ca49bdfc7402362b8a77b92bd7d9c50c08a99532d65714ed155974b0",
+        "labels\\label_changes.json": "9638e48c092d68d0a0489c49891ce8809266e590209d8325a66bb7029241eb9c"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 641,
+      "eligible": 0,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0003",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0003",
+      "fingerprint": "8e4ea40a81f5b47355d2121fb841ac4bbf446e08a8c421f515edeff9032ec24d",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "fdc1a2a6127a788543e33a08e6d578f04441b8ae32ded7bdcfa1ed110bcf252a",
+        "features\\api_features.csv": "cfeb90de00b7e9b8199b68d8996ce7d7dbfcb55fa5e297d2c08fb44fd4c9248b",
+        "features\\sensor_features.csv": "c3de0466d503dfe5df798987279a5cc1dba44ba2c8e7dd1f4de09114fa5c1808",
+        "labels\\print_labels.csv": "4de46c7245e0f2f002d8e5607889b484123aba7d5cebb0a9b14d742e8a8f3e1c",
+        "settings.json": "52306376ca49bdfc7402362b8a77b92bd7d9c50c08a99532d65714ed155974b0"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 710,
+      "eligible": 443,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0005",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0005",
+      "fingerprint": "b5abc63473de4f8b1a7aaba067e8e90ea4068ce06afec5b18ec70f7fc063b376",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "21a055675afd4b92de483f5773e9215ecf9b148dcc8e57f3259d6644c4d4cd32",
+        "features\\api_features.csv": "49a415cdc7bdc2d3c845c93c2ae69afbbea5f2e8d43fe8803d9f669212a29fdd",
+        "features\\sensor_features.csv": "bf9826de7a0aa97c79e62d901676ae68ee0ecaae4c362494e2ff27f2a690ea9a",
+        "labels\\print_labels.csv": "35c2050ec622bc39f59c90c21a8932e39df444cf7c69e4008cffc59fbdfd7506",
+        "settings.json": "5f0ab11a973e523a511fc9746fe38a06d523a0f57a0b56edf937dc9ca593753e"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 643,
+      "eligible": 414,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0006",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0006",
+      "fingerprint": "7d235915197dac4599b2bc7dddaa7494ea725206680ad257327701debd51b0ed",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "848559baf209327d461ab8cabd897bed00067c94816b3496ef673ae13e95216b",
+        "features\\api_features.csv": "dc053ba04898ab53be5f827a0cdef6361968f826bd4dbefb8adbcfeaa9a40512",
+        "features\\sensor_features.csv": "01db927e2fb868f7c8d9643eba56d65bf7ec4b36fb587d3bb9190b7ac159f121",
+        "labels\\print_labels.csv": "1294b2fe3daae7747a189f07303d5d9ac78b87b95204fb2c2482b3f4cf0e7382",
+        "settings.json": "5f0ab11a973e523a511fc9746fe38a06d523a0f57a0b56edf937dc9ca593753e",
+        "labels\\label_changes.json": "ee86ab6ed3a8fc13172fca8c8ba558d93641c6db2257c55cae41e9610d6228c2"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 501,
+      "eligible": 284,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0007",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0007",
+      "fingerprint": "632266211b5db46da41bd129f8219ca22d03d889cfe0649f7c08363beee2a0f5",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "c52375792aa01f72f1688155e75b78ad6a42f842fa60028a4bdfd98160478410",
+        "features\\api_features.csv": "1097b109d4de48bfbda093420dc41ddd3556e4ce78c1c443d96b7ec9e9cc817b",
+        "features\\sensor_features.csv": "ae7d0327bca006a53642977466781bef00b4041f49460d63513e9ac0e9f1cae7",
+        "labels\\print_labels.csv": "cadd0213426643bc9d1f42ed0da4e775b48c271d878e8c821ce9daed181a1be9",
+        "settings.json": "5f0ab11a973e523a511fc9746fe38a06d523a0f57a0b56edf937dc9ca593753e",
+        "labels\\label_changes.json": "18d2ccf4a6a71d89a9281ed26cc4ddd890db0766e628b1a7c667cbe7653735d4"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 550,
+      "eligible": 549,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0009",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0009",
+      "fingerprint": "d967b6163ff843aee0b526f1d8eae3ba48ab001de4f332d7afff1902bb3fead4",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "9692c0f07d9d584aa6eaf849fe1807e9539fccbe638a9b43bfb838c5445f8bfd",
+        "features\\api_features.csv": "70027812405eb6d652a8edba46c5ae648988087597f22f4cc7e73725561bd6f1",
+        "features\\sensor_features.csv": "acf6cb98e997b9e9c05c77ce155f47e70233d2eb3adf1e82d8593a0c3a2d3406",
+        "labels\\print_labels.csv": "ccefd64ce8383800724fc56096f9d03a58634686fc23b2647de9f73364288422",
+        "settings.json": "5329f69e7dc1c7d0778c9ecfb25bd2b9e044e562479af90f5b0535e811f85bbd",
+        "labels\\label_changes.json": "eb31b07b88b6596dc9f364270ecc9499ec468e21a900ba5ca5c3d20d6bdcf921"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 505,
+      "eligible": 504,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0010",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0010",
+      "fingerprint": "b5593b1a592ce3510c0f73b1660982f07d956e9fe7d8beaafbb89ca67f52facb",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "4c9d8058325abf670dfc5db93a270e7695e9f8a6a8cff759f8fce2cc9f9f3aa6",
+        "features\\api_features.csv": "a9270a6fbeab5cdbc0165636dd261dbece9405f447d593e193a2b3518aa6fa73",
+        "features\\sensor_features.csv": "de961258e881c7d9ae39ecd11707afbb151a80f8950d030284a76d8337206287",
+        "labels\\print_labels.csv": "d0dea72a98f63d12cd9a57cbcb548191765f5f8f1a00d54a602a78c8a56f4df7",
+        "settings.json": "799d316ed64979eae90cb93e31fc2eb2387fdb42f46710c35c61fd18d48598c4",
+        "labels\\label_changes.json": "c3e05ecaa371fa4447aadafb7adf96396c3c6905c8dc298969d04ff1b025f597"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 459,
+      "eligible": 458,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0011",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0011",
+      "fingerprint": "0964e58f56be1711890d1cb3b4a755176336e387efc0cacbf46f35142c8a1e9b",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "b5e2d1c05ea42eea33cc4db9800e5a45319a52d3f5166cfa4761d0f91f932f8c",
+        "features\\api_features.csv": "29077ae280e371fc39c44a64248c536228fe307e96e3362fa3cf6a955baff313",
+        "features\\sensor_features.csv": "13e016b46156949bc3627668f29823a4fede9c731bfbaa2807fa91f0372eb013",
+        "labels\\print_labels.csv": "95f78d6449be50ded266f43cf7cf7c83262d1be212fe561c3afc6aba9de5ec22",
+        "settings.json": "799d316ed64979eae90cb93e31fc2eb2387fdb42f46710c35c61fd18d48598c4",
+        "labels\\label_changes.json": "33533bcf8c81ac248b1c14d784121db9e780b8e44458bcf51025dce850c39e13"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 417,
+      "eligible": 416,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0012",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0012",
+      "fingerprint": "7fdd3260ef5e2fea75240d585b1c1b95918524c8ecfabaeac4b600667601faa0",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "b50ea16863e7af26febdbb643285e969011480618aff034432f139d9839305fe",
+        "features\\api_features.csv": "42a5721e2560955d87432a102fe56071fb6dbc27d580b7b0ab73e1196beab1a9",
+        "features\\sensor_features.csv": "8f8a438ccc3c3f358de8bd5aebb4778315b97f72a344683b703bfb9e11dc0b35",
+        "labels\\print_labels.csv": "7f060312a7e1c1553fa7f7fde4ce8700c1fb1948a0aa4ff60421f5643bf6f5fe",
+        "settings.json": "799d316ed64979eae90cb93e31fc2eb2387fdb42f46710c35c61fd18d48598c4",
+        "labels\\label_changes.json": "29a23ee3df0c80f9403549e0165c00cf501dfb61fad695d02aada035c4845d9d"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 609,
+      "eligible": 608,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0014",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0014",
+      "fingerprint": "81955ec4dca4aad1eadcaaa13f7adbfc4cb3b4c2736e9324152bc4c0773a238a",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "63252d70236cecc6ab8eece496b1e2dc1a8d72c0ff0d4630017161d93b079f53",
+        "features\\api_features.csv": "54a02ad8db385bc1403ad9c9efb2270f6d4cd68d17e803436512a5c68ba626b6",
+        "features\\sensor_features.csv": "f916cba3ded5e9c5674f1086c17056da6dad2b974239f7c5dc08e5a6837d9927",
+        "labels\\print_labels.csv": "75dbdbea148b8932cafc42293be6779a9d1a62589c4914b7e97b013c92933e8f",
+        "settings.json": "799d316ed64979eae90cb93e31fc2eb2387fdb42f46710c35c61fd18d48598c4"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 537,
+      "eligible": 531,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0017",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0017",
+      "fingerprint": "1a5f6f182418386fc69d658d148231f87c4afc8a142ea729154ec9cfd3fca538",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "ade618d1d0a6a6c0df98452fcb27c6afb9d11fe2bac64442bcdff8ac4ab81efc",
+        "features\\api_features.csv": "372671a5b2b2b86ac808809c9609c9623ffb6cf9b6bb3a13dd80bf9bcdd42a9e",
+        "features\\sensor_features.csv": "777a86e360693cfebd5302fed65d9dd38a070019426fdd06d54ff3846865e388",
+        "labels\\print_labels.csv": "c9ef85272e5c6f5491eea949380b65e7c97ffdd634f7810c71f1b608bea71665",
+        "settings.json": "799d316ed64979eae90cb93e31fc2eb2387fdb42f46710c35c61fd18d48598c4",
+        "labels\\label_changes.json": "3876f6cdd55a9aba1a503fecdd5c4e7fe9fe2564c86fb6f4ed05165d343d96c2"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 415,
+      "eligible": 414,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0018",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0018",
+      "fingerprint": "df81f18e3248e23dae118418e87015d4659356c77e6736c94cecf45710a5406e",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "8b6b9a9086f4da2bc6d8d988efbdaf7acc3f51f357a9769f602be0f6f1be6d50",
+        "features\\api_features.csv": "c544fa5d16e29b63ff863594aae8031b574e473290d4a83ca5c4e57af15d33b5",
+        "features\\sensor_features.csv": "dae412bae07fed23a6fa846874943d7f67ac287807d03f8eac38bd3cdbff24ab",
+        "labels\\print_labels.csv": "e5d9ef440ef7a3627363eb30a9f0cab0b9b91c84159df97817d7be31fc0285f7",
+        "settings.json": "799d316ed64979eae90cb93e31fc2eb2387fdb42f46710c35c61fd18d48598c4",
+        "labels\\label_changes.json": "e322eb5101391e10ba3e884ccd397ca0767f3ef86f8789f8379a8810b0d1332f"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 424,
+      "eligible": 423,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0019",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0019",
+      "fingerprint": "a1be27a283bbb60e774aeea654668d1c0b86b595629543c6df8e9f61087d1e94",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "8f1dab72c2b48d6a82e03dcac7e52fe7352bfa1d1ea3d63ba6767837408513d0",
+        "features\\api_features.csv": "ae7ed986ac91d08e7cb44541e4b8b650446656f3a7c11b8f918793ce802d32f7",
+        "features\\sensor_features.csv": "3b01e48963910aa33b38e32ff5e63c813044d821d29babeb6acdbc7668254ce9",
+        "labels\\print_labels.csv": "b3d399b0e427c2f73ac4cce8f1a9fab1b60860ee0e827162cdb91610cf58c4c8",
+        "settings.json": "799d316ed64979eae90cb93e31fc2eb2387fdb42f46710c35c61fd18d48598c4",
+        "labels\\label_changes.json": "c03eb2267df62b729e40234c22c593e3147642e459b401d8bbd702ee8b76e502"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 378,
+      "eligible": 369,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0020",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0020",
+      "fingerprint": "148944f9d39959c3140d40d32051f797b6b97396b408c324e253e23e8d91ffc4",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "b56c0bebdc63852caba0869f094d91fef32df866cc744536c02a4411e770335b",
+        "features\\api_features.csv": "8a3a648a6076d0a4e04b6488fc6a04550f65ca068619c45aa7becba3d2513d70",
+        "features\\sensor_features.csv": "0e15e14aa991d4a2a2625defa82a50588865f51cbee2dedabe73a0d3d3927618",
+        "labels\\print_labels.csv": "142bbcbb0e46fcabd5e91b086423935e8e5bfb17fc5f5b7fc1859f4eb89375f5",
+        "settings.json": "799d316ed64979eae90cb93e31fc2eb2387fdb42f46710c35c61fd18d48598c4"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 520,
+      "eligible": 502,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0021",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0021",
+      "fingerprint": "1bb839f528a11e8718f0dfc04e8f11c9e17b7a925e843ea078bc377da92a8b97",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "09607a61a7543e2078a9eac8367f89d0f294c8195b38c29221ec4931ff5c595f",
+        "features\\api_features.csv": "d073fe57eb93c7f05298e1a2b68e6cf8aab56e117d2504b698ccfca72b9941aa",
+        "features\\sensor_features.csv": "e00b4d0109e03cdecf4174310a37cdc45b95655072aaf43bd9c063d294477858",
+        "labels\\print_labels.csv": "18de80dd24927019e1faa260136e63323339e03274820e198b9e57ebbbd5dab7",
+        "settings.json": "799d316ed64979eae90cb93e31fc2eb2387fdb42f46710c35c61fd18d48598c4",
+        "labels\\label_changes.json": "59c26e2cedcc4ea575d6cf2239a5104e55d632eac0c9bd852de7b49107bdb03c"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 563,
+      "eligible": 543,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0022",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0022",
+      "fingerprint": "d4e0286691a146277a162e6f0fb05a59b4d9033772e23f9471df2a9c8dfe0dea",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "548df791e4df902d0b73c8993c92eecaaaa4a4d227db50350eeb0575ea152545",
+        "features\\api_features.csv": "3ec32e0c5e11d004395a665c8a4d2a2167e55d8e8279f583cb0d9512f41df16f",
+        "features\\sensor_features.csv": "88583a5b043ad778d7fb0b05f217b07af2097f2a806bd9582cb69908ea0669b1",
+        "labels\\print_labels.csv": "d02b96c5d38aa9a3fb39475032a6e957edc5898b51af7091ed804dafd8dc3146",
+        "settings.json": "b0ff344c11cba3036b34501bcd785996226fd939716c975f2e7fad1a55f32843"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 637,
+      "eligible": 604,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0023",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0023",
+      "fingerprint": "345c4739663f37e00c0cb205f578afedd57517c09503bebcc8b475107c784680",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "9ab63f48540de5304bbadf9af6c168b3e41ae64159361b02efa723955ae3deb9",
+        "features\\api_features.csv": "6413db64e2c7969e0e4744c7f2f864c5045fb2e575fca9010feca10ac421531a",
+        "features\\sensor_features.csv": "c54577030b6164a4f2533ecf1a522862b082ba511446aa06bea4ad7aa36d28bc",
+        "labels\\print_labels.csv": "a40709e6908079bd9cd88413dd56d29c3bdbbc9fda36a01114fc34cf2247a643",
+        "settings.json": "b0ff344c11cba3036b34501bcd785996226fd939716c975f2e7fad1a55f32843"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 594,
+      "eligible": 573,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0024",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0024",
+      "fingerprint": "8fcd2c8b985a8a4b54507aec017877aa6f7e388f80a0e5c9e296c7867ffafe99",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "eb4253e0d5b5457d009cf0a74b9aea78e8b6b99b68a1f012cd35aea7fc742180",
+        "features\\api_features.csv": "7952cc0b55a2935cd6745b02f045e096b7f55722a9a17b968f57b3ea0e122adf",
+        "features\\sensor_features.csv": "1dbb480ac6af8fed95a4830d702674aaa65d0cf28180ce64a10fab6887574e01",
+        "labels\\print_labels.csv": "10495036796194e58b57b673786703814870f48b61d9b79f26d733384007995e",
+        "settings.json": "b0ff344c11cba3036b34501bcd785996226fd939716c975f2e7fad1a55f32843",
+        "labels\\label_changes.json": "31c614791127546a9bdd0094ac9f674e7d2cfe59b89fe753f586e4b07e70294b"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 615,
+      "eligible": 609,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0026",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0026",
+      "fingerprint": "b0082bc96d0cfd30be95c5940e154c9bef58a81551694283aa075236be492d07",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "fcbe0aca7d715ccff3c62294f2704d9d77eacf425f0a60ecaf87d0272f306654",
+        "features\\api_features.csv": "f5ef57909ae465044ce0a6d597f23b430202275a29c354c5f21b4faa2e8f32bb",
+        "features\\sensor_features.csv": "0dda57a0d05947ce54ced91a4b21986a4ba77b9c12b6c82d2ce10342ed36ccfe",
+        "labels\\print_labels.csv": "36a15b6c03c56c746900b6a7b918b950be954d20e6cdd8d3506d5629d3ae7eb8",
+        "settings.json": "b0ff344c11cba3036b34501bcd785996226fd939716c975f2e7fad1a55f32843",
+        "labels\\label_changes.json": "617143b2e2a324cb6a9b599d3b47c9061ce7c609e22dbc08743c385d7a910f83"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 569,
+      "eligible": 536,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0028",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0028",
+      "fingerprint": "889af6befa5674d2135251843a593c52ec0484d32f5af2567f2c9b1ea96481bb",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "9854780906afebb90fbf4a518e24c4a1640894997b0b8eee90b2fd5f165735e3",
+        "features\\api_features.csv": "87cfbee3b9a54345f80d0e50c3ed0added556c4b590fcefce7be3bbe56181b28",
+        "features\\sensor_features.csv": "580610a0a0df9e94d25978dc2aaa73ff20c7b457f0c93c8516f9fbd1387f7e1f",
+        "labels\\print_labels.csv": "7dc8e268723359f53c08c463538b877a7aa7f8fb90483780da2b26f554a40d6c",
+        "settings.json": "ec39d9cfe5f01ed83e1fa523f48ac36a91011f3f2340f0681b7828fa2fe37a70"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 5,
+      "eligible": 0,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    },
+    {
+      "dataset": "final_runs",
+      "run": "run_0029",
+      "source": "C:\\School\\Capstone\\Predictive-Maintenance-Problem\\data\\final_runs\\run_0029",
+      "fingerprint": "ea933483c24e6f60bd86759890075ee97de8e45dbdb4d3f8ede6bb153638b70d",
+      "source_hashes": {
+        "raw\\sensor_raw.csv": "ff726c7b27666c62bac1d344a77ab8a9ec133ff14340ac74c85637d5c3929766",
+        "features\\api_features.csv": "5dfb5a84e0f8987d3c321bc9287205e52dd97c9075e8285a081fe52439db4a4a",
+        "features\\sensor_features.csv": "caf34de56970ab691b0397b430a13be684e34cebbbbcd77a7a71d456f7750ef3",
+        "labels\\print_labels.csv": "d0c9f5033eba8504b9db89e8bdef5564e8817ee76b35f6dd6fd22cfdd5d0b44f",
+        "settings.json": "b0ff344c11cba3036b34501bcd785996226fd939716c975f2e7fad1a55f32843",
+        "labels\\label_changes.json": "190bfd6ea3bd111d02eed2f379f82fdf46ef1da6bc6b34168f0de86ebfaf8c2d"
+      },
+      "preprocessing": {
+        "hz": 767,
+        "coverage": 0.99,
+        "min_span": 9.99,
+        "max_gap": 0.0025
+      },
+      "version": 3,
+      "features": [
+        "api_extruder_temperature_mean",
+        "api_extruder_temperature_std",
+        "api_extruder_temperature_slope",
+        "api_extruder_temperature_error",
+        "api_head_velocity_mean",
+        "api_head_velocity_std",
+        "filament_velocity_mean",
+        "filament_movement_rate_std",
+        "filament_movement_fraction_pct",
+        "filament_longest_no_movement_interval_s",
+        "thermocouple_temperature_mean",
+        "thermocouple_temperature_std",
+        "thermocouple_temperature_slope"
+      ],
+      "candidate": 577,
+      "eligible": 24,
+      "target": "printer_health",
+      "label_mapping": {
+        "healthy": 0,
+        "failing": 1
+      }
+    }
+  ]
+}

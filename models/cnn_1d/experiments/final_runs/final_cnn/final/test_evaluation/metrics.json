@@ -1,0 +1,132 @@
+{
+  "protocol": "test",
+  "dataset": "final_runs",
+  "threshold": 0.5,
+  "targets": {
+    "printer_health": {
+      "trained": true,
+      "evaluation": {
+        "evaluated_runs": [
+          "run_0008",
+          "run_0013",
+          "run_0016",
+          "run_0025",
+          "run_0027"
+        ],
+        "skipped_runs": [],
+        "windows": 1879,
+        "classes_in_evaluation": [
+          0,
+          1
+        ],
+        "precision": 0.8647619047619047,
+        "recall": 0.5141562853907135,
+        "f1": 0.6448863636363636,
+        "balanced_accuracy": 0.7214355724142323,
+        "confusion_matrix": [
+          [
+            925,
+            71
+          ],
+          [
+            429,
+            454
+          ]
+        ],
+        "per_run": [
+          {
+            "run_id": "run_0008",
+            "true": 1,
+            "healthy_windows": 151,
+            "failing_windows": 347,
+            "confusion_matrix": [
+              [
+                140,
+                11
+              ],
+              [
+                254,
+                93
+              ]
+            ],
+            "fraction_predicted_failing": 0.20883534136546184,
+            "mean_failing_score": 0.4492271804665945
+          },
+          {
+            "run_id": "run_0013",
+            "true": 0,
+            "healthy_windows": 290,
+            "failing_windows": 0,
+            "confusion_matrix": [
+              [
+                270,
+                20
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "fraction_predicted_failing": 0.06896551724137931,
+            "mean_failing_score": 0.4305483303450305
+          },
+          {
+            "run_id": "run_0016",
+            "true": 1,
+            "healthy_windows": 76,
+            "failing_windows": 183,
+            "confusion_matrix": [
+              [
+                68,
+                8
+              ],
+              [
+                101,
+                82
+              ]
+            ],
+            "fraction_predicted_failing": 0.3474903474903475,
+            "mean_failing_score": 0.4684028513873406
+          },
+          {
+            "run_id": "run_0025",
+            "true": 0,
+            "healthy_windows": 479,
+            "failing_windows": 0,
+            "confusion_matrix": [
+              [
+                447,
+                32
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "fraction_predicted_failing": 0.06680584551148225,
+            "mean_failing_score": 0.4229136101263799
+          },
+          {
+            "run_id": "run_0027",
+            "true": 1,
+            "healthy_windows": 0,
+            "failing_windows": 353,
+            "confusion_matrix": [
+              [
+                0,
+                0
+              ],
+              [
+                74,
+                279
+              ]
+            ],
+            "fraction_predicted_failing": 0.7903682719546742,
+            "mean_failing_score": 0.540195283783394
+          }
+        ]
+      }
+    }
+  },
+  "run_balanced_loss": 0.628336510034592
+}

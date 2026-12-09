@@ -1,0 +1,145 @@
+{
+  "evaluated_runs": [
+    "run_0011",
+    "run_0018",
+    "run_0019",
+    "run_0020",
+    "run_0023",
+    "run_0029"
+  ],
+  "skipped_runs": [],
+  "windows": 2307,
+  "classes_in_evaluation": [
+    0,
+    1
+  ],
+  "precision": 0.48492159227985526,
+  "recall": 0.6767676767676768,
+  "f1": 0.5650035137034435,
+  "balanced_accuracy": 0.45679313239634955,
+  "confusion_matrix": [
+    [
+      265,
+      854
+    ],
+    [
+      384,
+      804
+    ]
+  ],
+  "per_run": [
+    {
+      "run_id": "run_0011",
+      "true": 1,
+      "healthy_windows": 0,
+      "failing_windows": 416,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          230,
+          186
+        ]
+      ],
+      "fraction_predicted_failing": 0.44711538461538464,
+      "mean_failing_score": 0.48384812785885656
+    },
+    {
+      "run_id": "run_0018",
+      "true": 1,
+      "healthy_windows": 35,
+      "failing_windows": 388,
+      "confusion_matrix": [
+        [
+          13,
+          22
+        ],
+        [
+          106,
+          282
+        ]
+      ],
+      "fraction_predicted_failing": 0.7186761229314421,
+      "mean_failing_score": 0.5398750778278842
+    },
+    {
+      "run_id": "run_0019",
+      "true": 1,
+      "healthy_windows": 0,
+      "failing_windows": 369,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          33,
+          336
+        ]
+      ],
+      "fraction_predicted_failing": 0.9105691056910569,
+      "mean_failing_score": 0.5786159824388137
+    },
+    {
+      "run_id": "run_0020",
+      "true": 0,
+      "healthy_windows": 502,
+      "failing_windows": 0,
+      "confusion_matrix": [
+        [
+          134,
+          368
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "fraction_predicted_failing": 0.7330677290836654,
+      "mean_failing_score": 0.5374734715755243
+    },
+    {
+      "run_id": "run_0023",
+      "true": 0,
+      "healthy_windows": 573,
+      "failing_windows": 0,
+      "confusion_matrix": [
+        [
+          109,
+          464
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "fraction_predicted_failing": 0.8097731239092496,
+      "mean_failing_score": 0.5459842566680325
+    },
+    {
+      "run_id": "run_0029",
+      "true": 1,
+      "healthy_windows": 9,
+      "failing_windows": 15,
+      "confusion_matrix": [
+        [
+          9,
+          0
+        ],
+        [
+          15,
+          0
+        ]
+      ],
+      "fraction_predicted_failing": 0.0,
+      "mean_failing_score": 0.388745487978061
+    }
+  ],
+  "healthy_recall": 0.23681858802502234,
+  "roc_auc": 0.45904381918680404,
+  "validation_loss": 0.7211494890343473,
+  "parameters": 3849,
+  "seconds": 40.72054330000174
+}
