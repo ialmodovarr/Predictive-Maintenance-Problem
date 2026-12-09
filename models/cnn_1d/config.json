@@ -6,9 +6,14 @@
     "max_gap": 0.0025
   },
   "seed": 42,
+  "architecture": {
+    "filters": [8, 16, 32],
+    "hidden_units": 16
+  },
+  "weight_mode": "class_balanced",
   "batch_size": 32,
   "epochs": 50,
-  "lr": 0.001,
+  "lr": 0.0003,
   "weight_decay": 0.0001,
   "dropout": 0.2,
   "patience": 10,

@@ -47,6 +47,21 @@ def folds(dataset, dev, seed):
     splitter = StratifiedKFold(4, shuffle=True, random_state=split_seed)
     return [([dev[i] for i in train], [dev[i] for i in val]) for train, val in splitter.split(dev, y)]
 
+def training_weights(windows: Windows, mode: str) -> np.ndarray:
+    """Start from equal-run weights and optionally give each window class equal total weight."""
+    if mode == "equal_run":
+        return windows.weights
+    if mode != "class_balanced":
+        raise ValueError(f"Unknown training weight mode: {mode}")
+    targets = windows.frame.true.to_numpy()
+    if set(np.unique(targets)) != {0, 1}:
+        raise ValueError("Class-balanced training requires eligible windows of both binary classes")
+    targets = targets.astype(np.intp, copy=False)
+    class_mass = np.bincount(targets, weights=windows.weights)
+    weights = windows.weights / class_mass[targets]
+    return (weights / weights.mean()).astype(np.float32)
+
+
 def fit(dataset,train_names,val_names,test_names,cfg,out,limit=None,final_schedule=None,resume=False):
     out=Path(out);out.mkdir(parents=True,exist_ok=resume);art=out/"artifacts";art.mkdir(exist_ok=resume)
     seed=cfg["seed"];random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);torch.set_num_threads(cfg["threads"])
@@ -70,6 +85,7 @@ def fit(dataset,train_names,val_names,test_names,cfg,out,limit=None,final_schedu
         raise ValueError("Eligible training windows must include both printer_health classes")
     if dataset == DEFAULT_DATASET and va is not None and set(va.frame.true) != {0, 1}:
         raise ValueError("Eligible validation windows must include both printer_health classes")
+    tr.weights = training_weights(tr, cfg.get("weight_mode", "equal_run"))
     target = target_for(dataset)
     cache_manifests = [json.loads((p/"manifest.json").read_text()) for p in train_caches]
     if resume:
@@ -87,7 +103,8 @@ def fit(dataset,train_names,val_names,test_names,cfg,out,limit=None,final_schedu
             raise ValueError("Resume skipped runs differ from the saved experiment")
     dump(art/"preprocessing.json",norm);dump(art/"config.json",cfg);dump(art/"splits.json",dict(train=train_names,validation=val_names,test=test_names))
     dump(art/"provenance.json",dict(dataset=dataset,target=target,label_mapping=HEALTH_LABELS,features=FEATURES,python=platform.python_version(),torch=torch.__version__,numpy=np.__version__,device=str(device),smoke_window_limit=limit,cache_manifests=cache_manifests))
-    model=HybridCNN(cfg["dropout"]).to(device);opt=torch.optim.AdamW(model.parameters(),lr=cfg["lr"],weight_decay=cfg["weight_decay"],betas=(.9,.999),eps=1e-8)
+    model = HybridCNN.from_config(cfg).to(device)
+    opt=torch.optim.AdamW(model.parameters(),lr=cfg["lr"],weight_decay=cfg["weight_decay"],betas=(.9,.999),eps=1e-8)
     scheduler=torch.optim.lr_scheduler.ReduceLROnPlateau(opt,mode="min",factor=.5,patience=3,threshold=cfg["min_delta"],threshold_mode="abs",min_lr=1e-6)
     history=[];best=float("inf");significant=float("inf");bad=0;best_epoch=0
     start_epoch=1

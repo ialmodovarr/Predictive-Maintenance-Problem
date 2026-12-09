@@ -28,7 +28,8 @@ def predict(experiment,dataset,names,evaluation=False):
         dump(dest / "eligibility.json", eligibility_summary(caches))
     if usable:
         torch.set_num_threads(cfg["threads"])
-        device=torch.device("cuda" if torch.cuda.is_available() else "cpu");model=HybridCNN(cfg["dropout"]).to(device)
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        model = HybridCNN.from_config(cfg).to(device)
         model.load_state_dict(torch.load(art/"model.pt",map_location=device,weights_only=True))
         ds = Windows(usable, norm)
         try:
