@@ -22,17 +22,19 @@ def stamp(s):
 def dump(path,value):
     Path(path).write_text(json.dumps(value,indent=2,allow_nan=False),encoding="utf8")
 
+LABEL="printer_health"
+
 def source_root(dataset):
-    if dataset not in ("mock","real"): raise ValueError("Explicit mock or real dataset required")
-    return ROOT/"data"/("mock_runs" if dataset=="mock" else "runs")
+    if dataset!="final": raise ValueError("Only the final dataset (data/final_runs) is supported")
+    return ROOT/"data"/"final_runs"
 
 def labels(dataset,names):
     result=[]
     for name in names:
         if Path(name).name!=name or not name.startswith("run_"): raise ValueError("Invalid run name")
         f=pd.read_csv(source_root(dataset)/name/"labels/print_labels.csv")
-        if len(f)!=1 or f.iloc[0].nozzle_health not in ("healthy","failing"): raise ValueError("Invalid run label")
-        result.append(int(f.iloc[0].nozzle_health=="failing"))
+        if len(f)!=1 or LABEL not in f or f.iloc[0][LABEL] not in ("healthy","failing"): raise ValueError(f"Invalid or missing {LABEL} label: {name}")
+        result.append(int(f.iloc[0][LABEL]=="failing"))
     return result
 
 def resample(t,x,segments,start,end,cfg):
@@ -112,7 +114,7 @@ def prepare(dataset,name,cfg):
             a=resample(t,x,segments,starts[i],ends[i],cfg)
         except ValueError as exc:reasons.append(str(exc))
         entry={k:row[k] for k in ("run_id","window_id","window_start_utc","window_end_utc")}
-        entry["true"]=int(row.nozzle_health=="failing")
+        entry["true"]=int(row[LABEL]=="failing")
         report.append({**entry,"reasons":";".join(reasons)})
         if not reasons:
             j=len(accepted);accel[j]=a;aux[j]=v;accepted.append(entry)
@@ -174,7 +176,7 @@ def eligibility_summary(caches):
     runs=[];classes={};reasons=Counter()
     for path in caches:
         f=pd.read_csv(path/"eligibility.csv",keep_default_na=False)
-        accepted=f.reasons.eq("");label=int(f.true.iloc[0])
+        accepted=f.reasons.eq("");label=int(f.true.max())
         counts=Counter(reason for value in f.reasons for reason in value.split(";") if reason)
         reasons.update(counts)
         row=dict(run=str(f.run_id.iloc[0]),label=label,candidate=len(f),eligible=int(accepted.sum()),rejected=int((~accepted).sum()),reasons=dict(counts))

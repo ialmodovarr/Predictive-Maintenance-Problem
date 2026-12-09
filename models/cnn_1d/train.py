@@ -11,9 +11,9 @@ from .model import HybridCNN
 from .evaluate import score,report
 
 def partitions(dataset,split_file=None):
-    path=Path(split_file) if split_file else ROOT/"data/mock_metadata/split.json"
-    if dataset=="real" and split_file is None:raise ValueError("Real data requires an explicit split JSON")
-    s=json.loads(path.read_text());dev=sorted(s["train_validation"]);test=sorted(s["test"])
+    path=Path(split_file) if split_file else ROOT/"data/final_runs/split.json"
+    if not path.exists():raise FileNotFoundError(f"{path} not found; create it with: python -m pipeline.final_split")
+    s=json.loads(path.read_text(encoding="utf-8-sig"));dev=sorted(s["train_validation"]);test=sorted(s["test"])
     if len(set(dev+test))!=len(dev+test):raise ValueError("Duplicate/overlapping split runs")
     labels(dataset,dev+test)
     return dev,test
@@ -86,5 +86,5 @@ def cross_validate(dataset,dev,test,cfg,out,limit=None):
         fold=fit(dataset,tr,va,test,cfg,out/f"fold_{i}",limit)
         a=fold/"artifacts";frames.append(pd.read_csv(a/"validation_predictions.csv"));epochs.append(json.loads((a/"selection.json").read_text())["best_epoch"]);histories.append(pd.read_csv(a/"history.csv").learning_rate.tolist())
     n=max(1,int(np.median(epochs)));schedule=[float(np.median([h[min(i,len(h)-1)] for h in histories])) for i in range(n)]
-    report(pd.concat(frames,ignore_index=True),out/"artifacts","nozzle_health_oof",cfg["threshold"],dataset)
+    report(pd.concat(frames,ignore_index=True),out/"artifacts","printer_health_oof",cfg["threshold"],dataset)
     dump(out/"artifacts/final_plan.json",dict(epochs=n,learning_rates=schedule,development=dev,test=test,dataset=dataset,config=cfg,smoke=limit is not None))

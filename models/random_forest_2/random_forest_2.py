@@ -5,6 +5,7 @@ Run from the project root:
     python models/random_forest_2/random_forest_2.py train
     python models/random_forest_2/random_forest_2.py test
     python models/random_forest_2/random_forest_2.py predict --run run_0012
+    python models/random_forest_2/random_forest_2.py live
 
 Same data, target, missing-value interpolation, train/test split, evaluation
 and output files as models/random_forest/random_forest.py, which this script

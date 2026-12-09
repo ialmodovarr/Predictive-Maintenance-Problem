@@ -22,6 +22,6 @@ def predict(experiment,dataset,names,evaluation=False):
     else:
         dest=exp/"predictions";dest.mkdir(exist_ok=True)
         for name,f in frame.groupby("run_id"):
-            f=f.drop(columns=["loss"]);f["nozzle_health_failing_score"]=f.pop("failing_score");f["nozzle_health_predicted"]=f.pop("predicted").map({0:"healthy",1:"failing"});f.to_csv(dest/(name+"_predictions.csv"),index=False)
+            f=f.drop(columns=["loss"]);f["printer_health_failing_score"]=f.pop("failing_score");f["printer_health_predicted"]=f.pop("predicted").map({0:"healthy",1:"failing"});f.to_csv(dest/(name+"_predictions.csv"),index=False)
     ds.close()
     return frame

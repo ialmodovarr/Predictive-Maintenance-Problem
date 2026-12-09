@@ -28,6 +28,6 @@ def score(model,dataset,device,batch_size,threshold):
 def report(frame,path,protocol,threshold,dataset):
     path.mkdir(parents=True,exist_ok=True)
     frame.to_csv(path/(protocol+"_predictions.csv"),index=False)
-    result=dict(protocol=protocol,dataset=dataset,threshold=threshold,targets={"nozzle_health":{"trained":True,"evaluation":metrics(frame)}})
+    result=dict(protocol=protocol,dataset=dataset,threshold=threshold,targets={"printer_health":{"trained":True,"evaluation":metrics(frame)}})
     if "loss" in frame:result["run_balanced_loss"]=float(frame.groupby("run_id").loss.mean().mean())
     dump(path/"metrics.json",result);return result

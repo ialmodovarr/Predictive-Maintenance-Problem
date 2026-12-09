@@ -1,4 +1,4 @@
-"""Hybrid CNN CLI; all generated outputs are separate from original recordings."""
+"""Hybrid CNN CLI for printer_health on data/final_runs; outputs are separate from recordings."""
 import argparse,json,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
@@ -9,7 +9,7 @@ from models.cnn_1d.predict import predict
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("command",choices=["prepare","train","cross-validate","final-train","evaluate","predict"])
-    p.add_argument("--dataset",required=True,choices=["mock","real"]);p.add_argument("--config",type=Path,default=Path(__file__).with_name("config.json"));p.add_argument("--split-file")
+    p.add_argument("--dataset",default="final",choices=["final"],help="data/final_runs");p.add_argument("--config",type=Path,default=Path(__file__).with_name("config.json"));p.add_argument("--split-file")
     p.add_argument("--runs",nargs="+");p.add_argument("--experiment");p.add_argument("--cv-experiment");p.add_argument("--smoke",action="store_true");p.add_argument("--resume",action="store_true")
     a=p.parse_args();cfg=json.loads(a.config.read_text());dev,test=partitions(a.dataset,a.split_file)
     base=Path(__file__).parent/"experiments"

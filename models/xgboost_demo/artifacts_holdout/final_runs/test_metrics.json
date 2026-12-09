@@ -1,0 +1,71 @@
+{
+  "created_utc": "2026-12-09T04:40:11.281573+00:00",
+  "data_dir": "C:\\Users\\isabe\\OneDrive\\4TH YEAR\\CAPSTONE\\Predictive-Maintenance-Problem\\data\\final_runs",
+  "test_runs": [
+    "run_0008",
+    "run_0013",
+    "run_0016",
+    "run_0027"
+  ],
+  "split_runs_not_found": [],
+  "smoothing_windows": 1,
+  "missing_values": {
+    "method": "none; XGBoost handles NaN natively"
+  },
+  "test": {
+    "runs": [
+      "run_0008",
+      "run_0013",
+      "run_0016",
+      "run_0027"
+    ],
+    "windows": 2053,
+    "classes_present": [
+      0,
+      1
+    ],
+    "accuracy": 0.7593765221626887,
+    "run_accuracy": 0.75,
+    "precision": 0.7402073732718893,
+    "recall": 0.9676204819277109,
+    "f1": 0.8387728459530026,
+    "balanced_accuracy": 0.6727757582052347,
+    "roc_auc": 0.8216675321977563,
+    "confusion_matrix": [
+      [
+        274,
+        451
+      ],
+      [
+        43,
+        1285
+      ]
+    ],
+    "per_run": [
+      {
+        "run_id": "run_0008",
+        "true_failing": 1,
+        "mean_failure_probability": 0.42719860596041526,
+        "fraction_windows_predicted_failing": 0.6967741935483871
+      },
+      {
+        "run_id": "run_0013",
+        "true_failing": 0,
+        "mean_failure_probability": 0.4990564186148848,
+        "fraction_windows_predicted_failing": 0.8793456032719836
+      },
+      {
+        "run_id": "run_0016",
+        "true_failing": 1,
+        "mean_failure_probability": 0.565660190425421,
+        "fraction_windows_predicted_failing": 0.8464912280701754
+      },
+      {
+        "run_id": "run_0027",
+        "true_failing": 1,
+        "mean_failure_probability": 0.6322931471418162,
+        "fraction_windows_predicted_failing": 1.0
+      }
+    ]
+  }
+}
