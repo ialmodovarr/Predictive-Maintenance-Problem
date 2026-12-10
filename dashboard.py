@@ -431,12 +431,10 @@ st.sidebar.title("Printer Health")
 # the bottom of the sidebar. Those widgets are drawn last, so their values are read here first.
 BACKUP_SOURCES = {
     "Printer API": "dashboard polls the printer",
-    "Live API log": "follows Bella's data/api.py",
-    "API log": "replay a data/api.py log",
-    "Simulated": "sensors, fake data",
     "Replay CSV": "sensors, recording",
-    "Live CSV": "sensors, print_logger.py",
 }
+if st.session_state.get("backup_source") not in BACKUP_SOURCES:   # e.g. a source that was removed
+    st.session_state.pop("backup_source", None)
 use_backup = bool(st.session_state.get("use_backup", False))
 source = st.session_state.get("backup_source", "Printer API") if use_backup else "Model predictions"
 if source != "Model predictions":

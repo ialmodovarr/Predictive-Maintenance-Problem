@@ -18,7 +18,7 @@ The recorder (`run_pipeline.py`) and the model (`models/random_forest_demo/`) li
 - **Phone alerts** (free ntfy app): one when it starts failing, one when it's back to healthy, at most one every 30 s. Only during printing, never during heat-up. Scan the QR code on the dashboard to subscribe.
 - **Switches to new prints by itself.** It always shows the newest live predictions file.
 - **Finds the printer by itself** on the travel router or eduroam
-- **Backup sources** (collapsed at the bottom of the sidebar) in case the model isn't working on demo day: printer API, recorded logs, simulated data. These use placeholder threshold rules, not the model, and the sidebar says so.
+- **Backup sources** (collapsed at the bottom of the sidebar) in case the model isn't working on demo day: **Printer API** (live printer temperatures and head speed) and **Replay CSV** (play back a sensor recording from `print_logger.py`). These use placeholder threshold rules, not the model, and the sidebar says so.
 
 ## Setup (once per laptop)
 
