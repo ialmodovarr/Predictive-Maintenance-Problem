@@ -61,7 +61,7 @@ Start 1 to 3 before starting the print, so the whole print gets recorded.
    It follows the newest run, so restart it for every new print. The first line names the run (e.g. `run_0011`).
 
 4. **Start the print**, either way:
-   - **Over the network from Cura.** Your laptop has to be on the **router's Wi-Fi (GL-SFT1200-d55)**, not eduroam, and the router set up as in "Demo day network" below.
+   - **Over the network from Cura.** Your laptop has to be on the **router's Wi-Fi (GL-SFT1200-d55, password `goodlife`)**, not eduroam, and the router set up as in "Demo day network" below.
      1. Check you're on the router: open http://192.168.8.155/api/v1/printer, it should show text starting with `{`
      2. In Cura: **Settings > Printer > Manage Printers**, select the S3, click **Connect via Network**
      3. If the printer isn't in the list, click **Add**, type `192.168.8.155`, then **Connect**
@@ -77,13 +77,13 @@ When it's done: Ctrl+C in the model terminal, then the recorder.
 
 1. Router plugged into the wall, Ethernet from the printer into a **LAN** port (not WAN)
 2. On the printer: Network settings, **Ethernet ON**, **Wi-Fi OFF**
-3. Laptop joins the **GL-SFT1200-d55** Wi-Fi
+3. Laptop joins the **GL-SFT1200-d55** Wi-Fi (password: `goodlife`)
 4. Check: http://192.168.8.155/api/v1/printer should show text starting with `{`
 5. For phone alerts the router needs internet, so connect it to a phone hotspot (router page http://192.168.8.1, Internet > Repeater). Everything else works without internet.
 
 | Network | Printer address |
 |---|---|
-| Travel router (GL-SFT1200-d55 Wi-Fi) | http://192.168.8.155 |
+| Travel router (GL-SFT1200-d55 Wi-Fi, password `goodlife`) | http://192.168.8.155 |
 | eduroam | http://172.27.189.79 |
 
 **IMPORTANT:** when you're done with the router, switch the printer back to **Wi-Fi ON / Ethernet OFF** so it's back on eduroam for everyone else.
