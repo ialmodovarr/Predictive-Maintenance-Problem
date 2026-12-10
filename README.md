@@ -60,7 +60,16 @@ Start 1 to 3 before starting the print, so the whole print gets recorded.
    ```
    It follows the newest run, so restart it for every new print. The first line names the run (e.g. `run_0011`).
 
-4. **Start the print** on the printer (USB stick, or Cura's "Print over network").
+4. **Start the print**, either way:
+   - **Over the network from Cura.** Your laptop has to be on the **router's Wi-Fi (GL-SFT1200-d55)**, not eduroam, and the router set up as in "Demo day network" below.
+     1. Check you're on the router: open http://192.168.8.155/api/v1/printer, it should show text starting with `{`
+     2. In Cura: **Settings > Printer > Manage Printers**, select the S3, click **Connect via Network**
+     3. If the printer isn't in the list, click **Add**, type `192.168.8.155`, then **Connect**
+     4. If the printer's touchscreen asks to allow this computer, tap **Allow**
+     5. Close the window. The blue button now says **Print over network**. Click it.
+
+     If Cura can't find the printer, you're almost always on the wrong Wi-Fi: switch to GL-SFT1200-d55 and try again.
+   - **USB stick.** In Cura click **Save to Disk** onto a USB stick, plug it into the front of the printer, then **Print** on the touchscreen and pick the file. Works on any network.
 
 When it's done: Ctrl+C in the model terminal, then the recorder.
 
