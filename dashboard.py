@@ -351,7 +351,7 @@ def notify_status(result: dict, details: dict, job: str = ""):
     else:
         title = f"{prefix}Printer back to HEALTHY"
         mins = (time.time() - sent["since"]) / 60 if sent["since"] else None
-        lines = ["All subsystems look normal again."]
+        lines = ["The printer looks normal again."]
         if mins is not None:
             lines.append(f"It was failing for about {max(1, round(mins))} min.")
         prio, tags = 3, ["white_check_mark"]
