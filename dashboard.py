@@ -3,6 +3,8 @@
 Printer health dashboard (Streamlit) for the 3D printer predictive maintenance capstone.
 
 Data sources, picked in the sidebar:
+  Model predictions  follows the live predictions CSV from random_forest_demo.py live
+               (see live_predictions.py for the three commands to run during a print).
   Printer API  polls the UltiMaker S3's own HTTP API (nozzle + bed temperature, head
                position, print job) about once a second. Needs the laptop on the same
                network as the printer and the API credentials in .streamlit/secrets.toml.
@@ -39,6 +41,7 @@ import streamlit as st
 
 import notify
 import printer_api
+import live_predictions
 
 G = 9.80665
 APPROX_RATE = 800          # samples per second from the board (real rate is about 765)
@@ -340,7 +343,8 @@ def notify_status(result: dict, details: dict, job: str = ""):
     prefix = f"[{REPLAY_SOURCES[source]}] " if source in REPLAY_SOURCES else ""
     failing = [k for k, v in result["subsystems"].items() if v]
     if label == "FAILING":
-        title = f"{prefix}Printer FAILING: {', '.join(failing)}"
+        parts = [k for k in failing if k != "Printer"]     # the model page has one "Printer" subsystem
+        title = f"{prefix}Printer FAILING" + (f": {', '.join(parts)}" if parts else "")
         lines = [details.get(k, f"{k} looks wrong") for k in failing]
         prio, tags = 5, ["rotating_light"]
         sent["since"] = time.time()
@@ -422,10 +426,25 @@ API_RETRY_S = 5                 # seconds to wait before retrying an unreachable
 # Sidebar
 # ---------------------------------------------------------------------------
 st.sidebar.title("Printer Health")
-source = st.sidebar.radio("Data source", ["Printer API", "Live API log", "API log", "Simulated", "Replay CSV", "Live CSV"],
-                          captions=["dashboard polls the printer", "follows Bella's data/api.py", "replay a data/api.py log",
-                                    "sensors, fake data", "sensors, recording", "sensors, print_logger.py"])
-window_s = st.sidebar.slider("Chart window (seconds)", 30, 600, 120, step=30)
+# Model predictions is the only source shown by default. The older sources (placeholder rules,
+# no ML model) stay available as demo-day backups in the collapsed "Backup sources" section at
+# the bottom of the sidebar. Those widgets are drawn last, so their values are read here first.
+BACKUP_SOURCES = {
+    "Printer API": "dashboard polls the printer",
+    "Live API log": "follows Bella's data/api.py",
+    "API log": "replay a data/api.py log",
+    "Simulated": "sensors, fake data",
+    "Replay CSV": "sensors, recording",
+    "Live CSV": "sensors, print_logger.py",
+}
+use_backup = bool(st.session_state.get("use_backup", False))
+source = st.session_state.get("backup_source", "Printer API") if use_backup else "Model predictions"
+if source != "Model predictions":
+    st.sidebar.warning(f"Backup source: {source}. Placeholder rules, not the ML model. "
+                       "Turn it off under Backup sources at the bottom.")
+    window_s = st.sidebar.slider("Chart window (seconds)", 30, 600, 120, step=30)
+else:
+    window_s = 120
 
 if source == "Printer API":
     api_cfg = printer_api.get_config(st.secrets if os.path.exists(".streamlit/secrets.toml") else None)
@@ -488,28 +507,32 @@ elif source == "Replay CSV":
         st.session_state.pop("alerts", None)
         st.session_state.pop("prev_subs", None)
         st.session_state.pop("hist", None)
+elif source == "Model predictions":
+    pred_folder = live_predictions.sidebar()
 else:
     live_path = st.sidebar.text_input("Path to the CSV being recorded",
                                       placeholder="e.g. ~/sensor_logs/print_20261103_190000.csv")
 
-with st.sidebar.expander("Placeholder rule settings"):
-    if source in API_SOURCES:
-        cfg = {
-            "api_nozzle_band": st.number_input("Nozzle: allowed deviation from target (°C)", value=10.0, step=1.0),
-            "api_bed_band": st.number_input("Bed: allowed deviation from target (°C)", value=5.0, step=1.0),
-            "api_stall_speed": st.number_input("Motion: stalled if head slower than (mm/s)", value=0.5, step=0.1),
-            "api_persist_n": st.number_input("Must last this many samples to count", value=4, min_value=1, step=1),
-        }
-    else:
-        cfg = {
-            "vib_limit": st.number_input("Vibration limit (m/s², combined RMS)", value=1.5, step=0.1),
-            "printing_vib": st.number_input("Printing if vibration above (m/s²)", value=0.3, step=0.05),
-            "min_speed": st.number_input("Clog if filament speed below (mm/s)", value=0.2, step=0.05),
-            "target_temp": st.number_input("Nozzle target (°C)", value=210.0, step=5.0),
-            "temp_band": st.number_input("Allowed temp deviation (°C)", value=10.0, step=1.0),
-            "persist_s": st.number_input("Must last this many seconds to count", value=5, min_value=1, step=1),
-        }
-    st.caption("These only matter until the ML model replaces predict().")
+cfg = {}
+if source != "Model predictions":
+    with st.sidebar.expander("Placeholder rule settings"):
+        if source in API_SOURCES:
+            cfg = {
+                "api_nozzle_band": st.number_input("Nozzle: allowed deviation from target (°C)", value=10.0, step=1.0),
+                "api_bed_band": st.number_input("Bed: allowed deviation from target (°C)", value=5.0, step=1.0),
+                "api_stall_speed": st.number_input("Motion: stalled if head slower than (mm/s)", value=0.5, step=0.1),
+                "api_persist_n": st.number_input("Must last this many samples to count", value=4, min_value=1, step=1),
+            }
+        else:
+            cfg = {
+                "vib_limit": st.number_input("Vibration limit (m/s², combined RMS)", value=1.5, step=0.1),
+                "printing_vib": st.number_input("Printing if vibration above (m/s²)", value=0.3, step=0.05),
+                "min_speed": st.number_input("Clog if filament speed below (mm/s)", value=0.2, step=0.05),
+                "target_temp": st.number_input("Nozzle target (°C)", value=210.0, step=5.0),
+                "temp_band": st.number_input("Allowed temp deviation (°C)", value=10.0, step=1.0),
+                "persist_s": st.number_input("Must last this many seconds to count", value=5, min_value=1, step=1),
+            }
+        st.caption("These only matter until the ML model replaces predict().")
 
 _secrets = st.secrets if os.path.exists(".streamlit/secrets.toml") else None
 NTFY_SERVER = notify.server(_secrets)
@@ -531,6 +554,13 @@ with st.sidebar.expander("Phone alerts"):
         st.session_state.ntfy_banner_hidden = False
     if ntfy_status["error"]:
         st.caption(f"Last alert failed to send: {ntfy_status['error'][:120]}")
+
+with st.sidebar.expander("Backup sources", expanded=use_backup):
+    st.caption("Only for demo day if the model's live output isn't working. These views use "
+               "placeholder threshold rules, not the ML model.")
+    st.toggle("Use a backup source", key="use_backup")
+    st.radio("Backup source", list(BACKUP_SOURCES), captions=list(BACKUP_SOURCES.values()),
+             key="backup_source", disabled=not use_backup, label_visibility="collapsed")
 
 
 # ---------------------------------------------------------------------------
@@ -686,7 +716,7 @@ def pill(v) -> str:
     return "<span class='pill bad'>FAILING</span>" if v else "<span class='pill ok'>HEALTHY</span>"
 
 
-SOURCE_LABEL = {"Simulated": "Simulated data", "Replay CSV": "Replaying recording", "Live CSV": "Live from sensors",
+SOURCE_LABEL = {"Model predictions": "Live model predictions", "Simulated": "Simulated data", "Replay CSV": "Replaying recording", "Live CSV": "Live from sensors",
                 "Printer API": "Live from printer API", "Live API log": "Live from api.py log",
                 "API log": "Replaying API log"}
 
@@ -834,6 +864,9 @@ def api_view():
 
 @st.fragment(run_every=1.0)
 def live_view():
+    if source == "Model predictions":
+        live_predictions.view(globals(), pred_folder)
+        return
     if source in API_SOURCES:
         api_view()
         return
@@ -973,7 +1006,7 @@ def phone_banner():
 
 
 def header(printing):
-    dot = "#22C55E" if source in ("Live CSV", "Printer API", "Live API log") else BLUE_500
+    dot = "#22C55E" if source in ("Model predictions", "Live CSV", "Printer API", "Live API log") else BLUE_500
     html(f"""
     <div class="ph ph-top">
       <div><div class="ph-title">Printer Health</div>
