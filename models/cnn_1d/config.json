@@ -7,7 +7,7 @@
   },
   "seed": 42,
   "architecture": {
-    "filters": [8, 16, 32],
+    "filters": [8, 16, 24],
     "hidden_units": 16
   },
   "weight_mode": "class_balanced",
