@@ -52,6 +52,7 @@ HERE = Path(__file__).resolve().parent
 N_FOLDS = 4
 DEFAULT_N_ITER = 40
 HOLDOUT_TEST = False   # set by --holdout-test
+THRESHOLD = 0.55
 
 SEARCH_SPACE = {
     "n_estimators": [100, 200, 300, 500, 800],
