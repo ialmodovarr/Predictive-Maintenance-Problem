@@ -211,6 +211,7 @@ def main() -> None:
     suffix = "_holdout" if HOLDOUT_TEST else ""
     base.train = lambda args: train(args, own.n_iter)
     base.format_probability = format_probability
+    base.THRESHOLD = THRESHOLD
     base.score_windows = score_windows
     base.live_output = live_output
     base.ARTIFACTS = HERE/f"artifacts{suffix}"
