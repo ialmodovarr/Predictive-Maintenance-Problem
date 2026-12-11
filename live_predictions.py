@@ -14,6 +14,7 @@ import csv as csvmod
 import io
 import json
 import os
+import re
 import time
 from datetime import datetime
 from pathlib import Path
@@ -27,7 +28,23 @@ DEFAULT_FOLDER = "models/random_forest_demo/predictions"
 REQUIRED = ["run_id", "window_id", "window_start_utc", "window_end_utc",
             "risk_chance_pct", "printer_health_predicted"]
 STALE_S = 15                      # warn if no new window for this long (normal gap is about 2 s)
-THRESHOLD_PCT = 50                # random_forest_demo calls a window failing at >= 50 % risk
+MODEL_FILE = Path("models/random_forest_demo/random_forest_demo.py")
+
+
+def model_threshold_pct(default: float = 50.0) -> float:
+    """The failing threshold the model uses, read from THRESHOLD = ... in random_forest_demo.py.
+
+    Read on every refresh, so the dashboard's dashed line and text always match the model.
+    Falls back to 50 % if the file isn't there (dashboard run outside the ML-MODELS checkout).
+    """
+    try:
+        m = re.search(r"^THRESHOLD\s*=\s*([0-9.]+)", MODEL_FILE.read_text(), re.M)
+        return round(float(m.group(1)) * 100, 2) if m else default
+    except (OSError, ValueError):
+        return default
+
+
+THRESHOLD_PCT = model_threshold_pct()   # updated at the start of every view()
 LOCAL_TZ = datetime.now().astimezone().tzinfo
 
 INK, MUTED, BLUE_700, RED = "#0F172A", "#64748B", "#1D4ED8", "#DC2626"
@@ -246,6 +263,8 @@ HERO_EXTRA_CSS = """<style>
 
 def view(ctx: dict, folder: str):
     """Draw the page. ctx is dashboard.py's globals(), for its shared helpers."""
+    global THRESHOLD_PCT
+    THRESHOLD_PCT = model_threshold_pct()
     html, header = ctx["html"], ctx["header"]
     csv = newest_csv(folder or DEFAULT_FOLDER)
     if csv is None:
@@ -364,7 +383,7 @@ def view(ctx: dict, folder: str):
             body = f"""
               <div class="hero-status">{label_text(label)}</div>
               <div class="hero-src">{pct(risk)} probability of failure, based on the last 10 seconds of printing.</div>
-              <div class="hero-src" style="font-size:.75rem; opacity:.7;">≥ {THRESHOLD_PCT}% counts as failing</div>
+              <div class="hero-src" style="font-size:.75rem; opacity:.7;">≥ {THRESHOLD_PCT:g}% counts as failing</div>
               {note}
               {spark}
               <div class="hero-stats">

@@ -10,10 +10,10 @@ The recorder (`run_pipeline.py`) and the model (`models/random_forest_demo/`) li
   - **PREPARING** while the printer heats up and sets up (no predictions yet)
   - **HEALTHY / FAILING** from the model once printing starts
   - **DONE** when the print finishes, with how long it printed and % of windows predicted healthy
-- **Probability of failure** for the latest 10-second window. A new window starts every 2 s. 50% or higher = failing.
+- **Probability of failure** for the latest 10-second window. A new window starts every 2 s. A window counts as failing at the model's threshold (55% right now). The dashboard reads it from `THRESHOLD` in `models/random_forest_demo/random_forest_demo.py`, so the chart line and text always match the model.
 - **Window start and end times** in local time, so you can match a prediction to what happened on the printer
 - **Tiles:** current chance of failure, % of this print predicted healthy, failure alerts
-- **Chart** of the probability of failure for every window, with the 50% line. Windows from before or after printing are grey and don't count.
+- **Chart** of the probability of failure for every window, with the failing-threshold line. Windows from before or after printing are grey and don't count.
 - **Table** of the 10 most recent windows
 - **Phone alerts** (free ntfy app): one when it starts failing, one when it's back to healthy, at most one every 30 s. Only during printing, never during heat-up. Scan the QR code on the dashboard to subscribe.
 - **Switches to new prints by itself.** It always shows the newest live predictions file.
